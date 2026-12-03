@@ -517,3 +517,120 @@ window.deleteShiftHandover = async function(id) {
     showToast('Lỗi kết nối.', 'error');
   }
 };
+
+window.printShiftHandoverForm = function() {
+  const dateVal = document.getElementById('ho-date')?.value || '';
+  const parts = dateVal.split('-');
+  const dStr = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : '……/……/202…';
+  const outEl = document.getElementById('ho-outgoing-user');
+  const inEl = document.getElementById('ho-incoming-user');
+  const outName = outEl && outEl.selectedIndex > 0 ? outEl.options[outEl.selectedIndex].text : '………………………………';
+  const inName = inEl && inEl.selectedIndex > 0 ? inEl.options[inEl.selectedIndex].text : '………………………………';
+  const eqNote = document.getElementById('ho-equipment')?.value?.trim() || '';
+  const smpNote = document.getElementById('ho-samples')?.value?.trim() || '';
+  const extraNote = document.getElementById('ho-notes')?.value?.trim() || '';
+
+  const win = window.open('', '_blank', 'width=960,height=1100');
+  if (!win) return;
+  win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Biên bản bàn giao tua trực - ${dStr}</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm 14mm 12mm 18mm; }
+    body { font-family: "Times New Roman", serif; font-size: 11pt; color: #000; line-height: 1.3; margin: 0; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 10pt; }
+    th, td { border: 1px solid #16365C; padding: 4px 6px; vertical-align: middle; }
+    th { background: #EEF3F8; color: #16365C; font-weight: bold; text-align: center; }
+    .no-bdr td { border: none !important; }
+    h2 { text-align: center; color: #16365C; font-size: 15pt; margin: 6px 0 8px; text-transform: uppercase; }
+    .sec { color: #16365C; font-weight: bold; margin: 8px 0 3px; font-size: 11pt; }
+    .sub { color: #1F4E79; font-weight: bold; margin: 5px 0 3px; font-size: 10.5pt; }
+    .box { min-height: 36px; border: 1px solid #16365C; padding: 5px 8px; margin-bottom: 5px; }
+    .sig td { height: 75px; vertical-align: top; text-align: center; }
+    .sig-name { margin-top: 42px; font-weight: bold; }
+  </style></head><body>
+  <table class="no-bdr"><tr>
+    <td style="width:14%;text-align:center;"><img src="/static/assets/logo.png" style="width:52px;height:52px;object-fit:contain;"></td>
+    <td style="width:36%;text-align:center;font-size:9.5pt;">
+      <div style="color:#16365C;">SỞ Y TẾ TỈNH VĨNH LONG</div>
+      <div style="color:#16365C;font-weight:bold;">BỆNH VIỆN ĐA KHOA THIÊN ÂN</div>
+      <div style="color:#1F4E79;font-weight:bold;">KHOA XÉT NGHIỆM</div>
+    </td>
+    <td style="width:50%;text-align:center;font-size:10pt;">
+      <div style="color:#16365C;font-weight:bold;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+      <div style="font-weight:bold;text-decoration:underline;">Độc lập – Tự do – Hạnh phúc</div>
+    </td>
+  </tr></table>
+  <h2>BIÊN BẢN BÀN GIAO TUA TRỰC</h2>
+  <table>
+    <tr><td style="width:50%;">Thời gian bàn giao: …… giờ ……, ngày ${dStr}</td><td>Chế độ trực: ☐ Ca ngày (07h–16h) &nbsp; ☐ Ca đêm (16h–07h)</td></tr>
+    <tr><td><b>KTV ra trực (……/……):</b> ${outName}</td><td><b>KTV nhận trực (……/……):</b> ${inName}</td></tr>
+  </table>
+  <div class="sec">A. BÁO CÁO TRỰC NGÀY ${dStr}</div>
+  <div class="sub">1. Báo cáo số liệu chuyên môn:</div>
+  <table>
+    <tr><th colspan="2">Tổng số XN nội trú</th><th colspan="2">Tổng số XN ngoại trú</th><th>Khám sức khỏe (KSK)</th><th>Tổng số XN gửi</th></tr>
+    <tr><td colspan="2" style="text-align:center;">……………… ca</td><td colspan="2" style="text-align:center;">……………… ca</td><td style="text-align:center;">……………… ca</td><td style="text-align:center;">……………… ca</td></tr>
+    <tr><td><b>Vi sinh (nuôi cấy)</b></td><td></td><td><b>Sinh hóa</b></td><td></td><td><b>Đông máu</b></td><td></td></tr>
+    <tr><td><b>Ký sinh trùng</b></td><td></td><td><b>Huyết học</b></td><td></td><td><b>Khí máu</b></td><td></td></tr>
+    <tr><td><b>PCR</b></td><td></td><td><b>Miễn dịch</b></td><td></td><td><b>Tiền sản</b></td><td></td></tr>
+  </table>
+  <div class="sub">2. Báo cáo mua, sử dụng và tồn kho chế phẩm máu (Tủ trữ máu Haier HXC-106: 2°C – 6°C)</div>
+  <div><b>2.1. Bảng kiểm kê số lượng máu tồn kho &amp; lĩnh / mua mới trong tua trực:</b></div>
+  <table>
+    <tr><th>Chế phẩm máu</th><th>Nhóm A</th><th>Nhóm B</th><th>Nhóm O</th><th>Nhóm AB</th><th>Lĩnh / Mua mới</th><th>Hạn dùng gần nhất / Ghi chú</th></tr>
+    <tr><td>Khối hồng cầu lắng (HCL 250 / 350 ml)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Huyết tương tươi đông lạnh (HTĐL)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Chế phẩm khác: …………………………</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <div><b>2.2. Danh sách người bệnh truyền máu &amp; chế phẩm máu cần lưu ý (Crossmatch / túi máu cận hạn):</b></div>
+  <table>
+    <tr><th style="width:40px;">STT</th><th>Họ và tên người bệnh</th><th style="width:50px;">Tuổi</th><th>Khoa / Phòng</th><th>Chế phẩm, Nhóm máu &amp; Số lượng</th><th>Mã túi máu / Ghi chú phản ứng</th></tr>
+    <tr><td style="text-align:center;">01</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="text-align:center;">02</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="text-align:center;">03</td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <div class="sec">B. TÌNH TRẠNG THIẾT BỊ, HÓA CHẤT, CA BẤT THƯỜNG VÀ VỆ SINH ATSH CẤP II</div>
+  <div class="sub">1. Tình trạng máy móc, thiết bị xét nghiệm, phần mềm LIS và nhiệt độ chuỗi lạnh</div>
+  <table>
+    <tr><th>Hạng mục kiểm tra</th><th>Đánh giá trạng thái (Đánh dấu ✓)</th><th>Ghi chú lỗi / Nhiệt độ thực tế / Xử lý</th></tr>
+    <tr><td>Các máy xét nghiệm (Huyết học, Sinh hóa, Miễn dịch, Ký sinh trùng, Nước tiểu, Đông máu)</td><td>☐ Thiết bị đầy đủ, hoạt động tốt<br>☐ Có thiết bị hư hỏng / báo lỗi</td><td>${eqNote}</td></tr>
+    <tr><td>Thiết bị hỗ trợ (Ly tâm, Kính hiển vi, Tủ ATSH Cấp II, Nồi hấp) &amp; Phần mềm LIS LeoHospital V2.0</td><td>☐ Hoạt động ổn định, kết nối tốt<br>☐ Gián đoạn / Lỗi kết nối</td><td></td></tr>
+    <tr><td>Nhiệt độ chuỗi lạnh: Tủ HC (2–8°C), Tủ máu (2–6°C), Tủ âm (-20°C), Phòng máy</td><td>☐ Đạt giới hạn cho phép<br>☐ Vượt ngưỡng nhiệt độ</td><td>Tủ HC: ……°C | Tủ máu: ……°C<br>Tủ âm: ……°C | Phòng máy: ……°C</td></tr>
+  </table>
+  <div class="sub">2. Tình trạng hóa chất, thuốc thử, vật tư tiêu hao và hộp chống sốc phản vệ</div>
+  <table>
+    <tr><th>Trạng thái hóa chất &amp; vật tư</th><th>Chi tiết hóa chất / vật tư cận mức hoặc thiếu cần bổ sung</th></tr>
+    <tr><td>☐ Hóa chất, VTTH &amp; Hộp chống sốc đầy đủ<br>☐ Có hóa chất / vật tư thiếu hoặc cận hạn</td><td>Ghi rõ tên hóa chất / số lô / số lượng cần bổ sung: ${extraNote}</td></tr>
+  </table>
+  <div class="sub">3. Các ca bất thường, Giá trị nguy kịch (Read-back &lt; 15 phút) và mẫu từ chối cần chú ý</div>
+  <table>
+    <tr><th style="width:40px;">STT</th><th>Mã BN / SID</th><th>Họ và tên người bệnh</th><th>Khoa / Phòng</th><th>Chỉ số nguy kịch / Bất thường</th><th>Giờ báo BS &amp; Hướng xử lý</th></tr>
+    <tr><td style="text-align:center;">01</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="text-align:center;">02</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="text-align:center;">03</td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <div class="sub">4. Những công việc tồn đọng cần xử lý tiếp và bàn giao vệ sinh An toàn sinh học Cấp II</div>
+  <div style="font-size:10pt;margin-bottom:6px;">
+    • Mẫu đang chạy dở / Mẫu chuyển gửi PXN tham chiếu (Hòa Hảo / Thiên Ân) chờ kết quả: ${smpNote || '………………………………………………………………'}<br>
+    • Vệ sinh cuối ca: ☐ Đã khử khuẩn mặt bàn làm việc &nbsp;&nbsp; ☐ Đã đóng gói &amp; bàn giao chất thải y tế &nbsp;&nbsp; ☐ Đã khóa an toàn kho hóa chất<br>
+    • Công việc khác bàn giao ca sau tiếp tục theo dõi: ……………………………………………………………………………………………
+  </div>
+  <div class="sec">C. NỘI DUNG BÁO CÁO GIAO BAN KHOA VÀ Ý KIẾN CHỈ ĐẠO</div>
+  <div style="font-size:10pt;margin-bottom:4px;">• Thời gian họp giao ban khoa: …… giờ ……, ngày ${dStr} &nbsp;|&nbsp; Nhân sự có mặt: ……/…… &nbsp;(Vắng: ……………………)</div>
+  <div><b>1. Báo cáo tình hình hoạt động của khoa và triển khai chỉ đạo của Bệnh viện (Giao ban cấp II / ĐD trưởng)</b></div>
+  <div class="box"></div>
+  <div><b>2. Ý kiến đề xuất của nhân viên và ý kiến của Lãnh đạo khoa</b></div>
+  <div class="box"></div>
+  <div><b>3. Kết luận của Trưởng khoa / Chủ trì giao ban</b></div>
+  <div class="box"></div>
+  <div style="font-style:italic;margin:6px 0;">Biên bản bàn giao và giao ban kết thúc vào lúc …… giờ …… cùng ngày, đã thông qua các thành viên thống nhất ký tên.</div>
+  <table class="sig">
+    <tr><th>KTV RA TRỰC BÀN GIAO</th><th>KTV NHẬN TRỰC TIẾP NHẬN</th><th>XÁC NHẬN GIAO BAN KHOA</th></tr>
+    <tr>
+      <td><i>(Ký, ghi rõ họ tên)</i><div class="sig-name">${outName}</div></td>
+      <td><i>(Ký, ghi rõ họ tên)</i><div class="sig-name">${inName}</div></td>
+      <td><b>KTV Trưởng / Trưởng khoa XN</b><div class="sig-name">CN. Nguyễn Trường Duy / CN. Lê Đình Tú</div></td>
+    </tr>
+  </table>
+  <script>window.onload = function(){ window.print(); };</script></body></html>`);
+  win.document.close();
+};

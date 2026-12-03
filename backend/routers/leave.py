@@ -20,6 +20,20 @@ def get_leave_balances_helper(cursor, year: int, current_user_id: int):
     """)
     users_list = [dict(u) for u in cursor.fetchall()]
 
+    adj_map = {}
+    try:
+        cursor.execute("""
+            SELECT user_id, COALESCE(SUM(delta), 0) as adj
+            FROM leave_adjustments
+            WHERE year = ?
+            GROUP BY user_id
+        """, (year,))
+        for ar in cursor.fetchall():
+            ad = dict(ar)
+            adj_map[ad["user_id"]] = float(ad.get("adj") or 0.0)
+    except Exception:
+        pass
+
     balances = []
     my_balance = None
 
@@ -46,7 +60,8 @@ def get_leave_balances_helper(cursor, year: int, current_user_id: int):
             elif d.get("status") == "pending":
                 used_pending += day_val
 
-        total_entitled = 12.0
+        adjustment = adj_map.get(u_id, 0.0)
+        total_entitled = max(0.0, 12.0 + adjustment)
         remaining = max(0.0, total_entitled - used_approved)
 
         bal = {
@@ -55,11 +70,13 @@ def get_leave_balances_helper(cursor, year: int, current_user_id: int):
             "full_name": u["full_name"],
             "title": u["title"],
             "role": u["role"],
+            "base_quota": 12.0,
+            "adjustment": adjustment,
             "total_entitled": total_entitled,
             "used_approved": used_approved,
             "used_pending": used_pending,
             "remaining_days": remaining,
-            "percent_used": round((used_approved / total_entitled) * 100, 1)
+            "percent_used": round((used_approved / total_entitled) * 100, 1) if total_entitled > 0 else 100.0
         }
         balances.append(bal)
 
@@ -90,6 +107,46 @@ def get_leave_balances(
         "default_quota": 12.0,
         "balances": balances,
         "my_balance": my_balance
+    }
+
+@router.post("/adjust-balance")
+def adjust_leave_balance(
+    payload: dict,
+    admin: dict = Depends(require_admin)
+):
+    """Allow Trưởng khoa / KTV Trưởng to add (+) or deduct (-) annual leave days."""
+    user_id = int(payload.get("user_id") or 0)
+    year = int(payload.get("year") or datetime.date.today().year)
+    delta = float(payload.get("delta") or 0.0)
+    reason = (payload.get("reason") or "").strip()
+
+    if user_id <= 0:
+        raise HTTPException(status_code=400, detail="Thiếu user_id nhân sự.")
+    if delta == 0 or delta < -30 or delta > 30:
+        raise HTTPException(status_code=400, detail="Số ngày cộng/trừ phép không hợp lệ (-30 đến +30).")
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, full_name FROM users WHERE id = ?", (user_id,))
+    target_user = cursor.fetchone()
+    if not target_user:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Không tìm thấy nhân sự.")
+
+    cursor.execute("""
+        INSERT INTO leave_adjustments (user_id, year, delta, reason, adjusted_by)
+        VALUES (?, ?, ?, ?, ?)
+    """, (user_id, year, delta, reason, admin["id"]))
+    conn.commit()
+    balances, _ = get_leave_balances_helper(cursor, year, admin["id"])
+    conn.close()
+
+    sign_str = f"+{delta:g}" if delta > 0 else f"{delta:g}"
+    u_name = dict(target_user)["full_name"]
+    return {
+        "success": True,
+        "message": f"Đã điều chỉnh {sign_str} ngày phép năm {year} cho {u_name}.",
+        "balances": balances
     }
 
 @router.get("/calendar")

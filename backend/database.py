@@ -189,6 +189,18 @@ def _init_postgres_db():
     );
     """)
 
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS leave_adjustments (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        year INTEGER NOT NULL,
+        delta REAL NOT NULL,
+        reason TEXT DEFAULT '',
+        adjusted_by INTEGER REFERENCES users(id),
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    );
+    """)
+
     conn.commit()
 
     _seed_users(cursor)
@@ -347,6 +359,18 @@ def _init_sqlite_db():
         pending_samples TEXT,
         notes TEXT,
         created_by INTEGER,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+    """)
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS leave_adjustments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        year INTEGER NOT NULL,
+        delta REAL NOT NULL,
+        reason TEXT DEFAULT '',
+        adjusted_by INTEGER REFERENCES users(id),
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     );
     """)

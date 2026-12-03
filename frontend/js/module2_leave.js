@@ -53,11 +53,27 @@ function renderLeaveBalances(balances, myBalance) {
 
   if (!container || !balances || balances.length === 0) return;
 
+  const isAdmin = currentUser && ['truong_khoa', 'ktv_truong'].includes(currentUser.role);
   let html = '';
   balances.forEach(b => {
     const isMe = currentUser && currentUser.id === b.user_id;
-    const ratio = Math.round((b.used_approved / b.total_entitled) * 100);
+    const ratio = b.total_entitled > 0 ? Math.round((b.used_approved / b.total_entitled) * 100) : 100;
     const barColor = b.remaining_days <= 2 ? 'bg-red-500' : (b.remaining_days <= 5 ? 'bg-amber-500' : 'bg-emerald-500');
+    const adjVal = Number(b.adjustment || 0);
+    const adjBadge = adjVal !== 0
+      ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${adjVal > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${adjVal > 0 ? '+' + adjVal : adjVal} ĐC</span>`
+      : '';
+    const adminControls = isAdmin ? `
+      <div class="mt-2 pt-2 border-t border-slate-200/70 flex items-center justify-between gap-1">
+        <span class="text-[10px] font-semibold text-slate-500">Điều chỉnh phép:</span>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="adjustLeaveBalance(${b.user_id}, '${b.full_name.replace(/'/g, "\\'")}', -1)" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold">-1</button>
+          <button type="button" onclick="adjustLeaveBalance(${b.user_id}, '${b.full_name.replace(/'/g, "\\'")}', -0.5)" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold">-0.5</button>
+          <button type="button" onclick="adjustLeaveBalance(${b.user_id}, '${b.full_name.replace(/'/g, "\\'")}', 0.5)" class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold">+0.5</button>
+          <button type="button" onclick="adjustLeaveBalance(${b.user_id}, '${b.full_name.replace(/'/g, "\\'")}', 1)" class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold">+1</button>
+        </div>
+      </div>
+    ` : '';
 
     html += `
       <div class="p-3.5 rounded-2xl border ${isMe ? 'border-sky-400 bg-sky-50/50 ring-2 ring-sky-200' : 'border-slate-200 bg-slate-50/70'} shadow-xs flex flex-col justify-between transition hover:shadow">
@@ -71,9 +87,9 @@ function renderLeaveBalances(balances, myBalance) {
 
         <div class="mt-3">
           <div class="flex items-baseline justify-between text-xs">
-            <span class="text-slate-500 text-[11px]">Phép năm còn lại:</span>
+            <span class="text-slate-500 text-[11px]">Phép năm còn lại:${adjBadge}</span>
             <span class="font-black text-sm ${b.remaining_days <= 2 ? 'text-red-600' : 'text-emerald-700'}">
-              ${b.remaining_days} <span class="text-[10px] font-normal text-slate-400">/ 12 ngày</span>
+              ${b.remaining_days} <span class="text-[10px] font-normal text-slate-400">/ ${b.total_entitled} ngày</span>
             </span>
           </div>
 
@@ -86,6 +102,7 @@ function renderLeaveBalances(balances, myBalance) {
             <span>Đã nghỉ: <b class="text-slate-700">${b.used_approved} ngày</b></span>
             <span>Chờ duyệt: <b class="text-amber-700">${b.used_pending} ngày</b></span>
           </div>
+          ${adminControls}
         </div>
       </div>
     `;
@@ -93,6 +110,33 @@ function renderLeaveBalances(balances, myBalance) {
 
   container.innerHTML = html;
 }
+
+window.adjustLeaveBalance = async function(userId, fullName, delta) {
+  const actionLabel = delta > 0 ? `CỘNG +${delta}` : `TRỪ ${delta}`;
+  const reason = prompt(`${actionLabel} ngày phép năm ${currentCalendarYear} cho ${fullName}.\nNhập lý do (có thể để trống):`, delta > 0 ? 'Cộng phép bù / phép trực' : 'Trừ phép năm');
+  if (reason === null) return;
+  try {
+    const res = await fetch('/api/leave/adjust-balance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        year: currentCalendarYear,
+        delta: delta,
+        reason: reason
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      showToast(data.message, 'success');
+      await fetchCalendarData();
+    } else {
+      showToast(data.detail || 'Không thể điều chỉnh phép.', 'error');
+    }
+  } catch (err) {
+    showToast('Lỗi kết nối khi điều chỉnh phép.', 'error');
+  }
+};
 
 function renderCalendarGrid(data) {
   const container = document.getElementById('leave-calendar-grid');
