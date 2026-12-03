@@ -83,11 +83,10 @@ function renderWeeklyScheduleGrid(data) {
 
   // Categories mapping
   const catNames = {
-    'blood': { name: '1. VỊ TRÍ LẤY MÁU NGOẠI TRÚ & NỘI TRÚ (2 PHÒNG LẤY MÁU)', color: 'bg-rose-50 text-rose-900 border-rose-200' },
-    'machine': { name: '2. VẬN HÀNH PHÒNG MÁY XÉT NGHIỆM (HUYẾT HỌC, SINH HÓA, ĐÔNG MÁU...)', color: 'bg-blue-50 text-blue-900 border-blue-200' },
-    'warehouse': { name: '3. QUẢN LÝ KHO HÓA CHẤT & VẬT TƯ TIÊU HAO', color: 'bg-amber-50 text-amber-900 border-amber-200' },
-    'quality_2429': { name: '4. QUẢN LÝ SỔ SÁCH & HỒ SƠ CHẤT LƯỢNG (QĐ 2429)', color: 'bg-teal-50 text-teal-900 border-teal-200' },
-    'direct': { name: '5. THƯỜNG TRỰC CẤP CỨU & TRỰC ĐÊM 24/24', color: 'bg-purple-50 text-purple-900 border-purple-200' }
+    'blood': { name: '1. VỊ TRÍ LẤY MÁU NGOẠI TRÚ & NỘI TRÚ (DUY & TÚ KHÔNG LẤY MÁU; CÒN 5 NGƯỜI THÌ BỎ LM3)', color: 'bg-rose-50 text-rose-900 border-rose-200' },
+    'machine': { name: '2. VẬN HÀNH PHÒNG MÁY (PM1, PM2), QC ĐẦU NGÀY & KÝ DUYỆT KẾT QUẢ', color: 'bg-blue-50 text-blue-900 border-blue-200' },
+    'warehouse': { name: '3. QUẢN LÝ KHO HÓA CHẤT & HỒ SƠ CHẤT LƯỢNG (QĐ 2429/QĐ-BYT & ISO 15189:2022)', color: 'bg-amber-50 text-amber-900 border-amber-200' },
+    'direct': { name: '4. THƯỜNG TRỰC 24/24, RA TRỰC 24H & NGHỈ BÙ TUẦN (KHÔNG TÍNH RA TRỰC LÀ NGHỈ BÙ TUẦN)', color: 'bg-purple-50 text-purple-900 border-purple-200' }
   };
 
   let html = `
@@ -147,40 +146,26 @@ function renderWeeklyScheduleGrid(data) {
       `;
     }
 
-    // Warehouse and Quality 2429 are rendered as merged whole-day responsibility rows
-    if (pos.category === 'warehouse' || pos.category === 'quality_2429') {
-      html += `
-        <tr class="hover:bg-slate-50/70 transition">
-          <td class="p-3 border border-slate-200 align-middle bg-white font-medium text-slate-800">
-            <div class="font-bold text-slate-900">${pos.name}</div>
-          </td>
-          <td class="p-2 border border-slate-200 text-center font-bold bg-slate-50/50 text-teal-700">
-            Cả ngày
-          </td>
-          <td colspan="7" class="p-3 border border-slate-200 bg-slate-50/40 text-slate-700 text-xs font-medium leading-relaxed">
-            ${pos.description || ''}
-          </td>
-        </tr>
-      `;
-      return;
-    }
+    const shiftLabelMap = {
+      'LM1': 'Nguyên ngày<br><span class="text-[10px] font-normal text-slate-500">(7h00-16h00)</span>',
+      'LM2': 'Sáng (7h-12h)<br><span class="text-[10px] font-normal text-slate-500">Chiều lên PM</span>',
+      'LM3': 'Sáng (7h-12h)<br><span class="text-[10px] font-normal text-slate-500">(Bỏ khi 5 người)</span>',
+      'QC_6AM': 'Đầu ngày<br><span class="text-[10px] font-normal text-slate-500">(6h00-7h00)</span>',
+      'PM1': 'Nguyên ngày<br><span class="text-[10px] font-normal text-slate-500">(7h00-16h00)</span>',
+      'PM2': 'Nguyên ngày<br><span class="text-[10px] font-normal text-slate-500">(7h00-16h00)</span>',
+      'SIGN': 'Nguyên ngày<br><span class="text-[10px] font-normal text-slate-500">(7h00-16h00)</span>',
+      'WAREHOUSE': 'Chiều Thứ 5<br><span class="text-[10px] font-normal text-slate-500">(13h00-16h00)</span>',
+      'QUALITY_2429': 'Chiều<br><span class="text-[10px] font-normal text-slate-500">(13h00-17h00)</span>',
+      'ON_DUTY': '24/24h',
+      'OFF_24H': 'Ra trực 24h',
+      'WEEKLY_COMP': 'Nguyên ngày'
+    };
 
-    // Determine shifts to show for this position
-    let shifts = ['sang', 'chieu'];
-    if (pos.category === 'direct') {
-      shifts = ['truc'];
-    } else if (['BLOOD_THUONG_2', 'BLOOD_VIP', 'MACH_1', 'MACH_2'].includes(pos.code)) {
-      shifts = ['sang'];
-    } else if (pos.code === 'MACH_SIGN_PM') {
-      shifts = ['chieu'];
-    }
+    const shifts = (pos.category === 'direct') ? ['truc'] : ['sang'];
 
     shifts.forEach((shift, sIdx) => {
-      let shiftName = shift === 'sang' ? 'Sáng<br><span class="text-[10px] font-normal text-slate-500">(7h00-11h00)</span>' : (shift === 'chieu' ? 'Chiều<br><span class="text-[10px] font-normal text-slate-500">(13h00-17h00)</span>' : '24/24h');
-      if (pos.code === 'BLOOD_VIP') {
-        shiftName = 'Nguyên ngày<br><span class="text-[10px] font-normal text-slate-500">(7h00-15h00)</span>';
-      }
-      const shiftColor = shift === 'sang' ? 'text-sky-700 font-semibold' : (shift === 'chieu' ? 'text-amber-700 font-semibold' : 'text-purple-700 font-bold');
+      const shiftName = shiftLabelMap[pos.code] || (shift === 'truc' ? '24/24h' : 'Nguyên ngày');
+      const shiftColor = shift === 'truc' ? 'text-purple-700 font-bold' : 'text-sky-700 font-semibold';
 
       html += `<tr class="hover:bg-slate-50/70 transition">`;
 
@@ -243,26 +228,30 @@ function renderWeeklyScheduleGrid(data) {
           }
         } else {
           // Regular view
-          if (assignment) {
-            const noteHtml = assignment.note ? `<div class="mt-0.5 text-[10px] italic text-slate-500 leading-tight">(${assignment.note})</div>` : '';
-            if (isMyCell) {
-              html += `
-                <div class="py-1 px-1.5 bg-sky-600 text-white rounded font-bold text-xs shadow-sm flex items-center justify-center gap-1">
-                  <span>★</span>
-                  <span>${assignment.full_name}</span>
-                </div>
-                ${noteHtml}
-              `;
+          if (assignment && (assignment.full_name || assignment.note)) {
+            const noteHtml = assignment.note ? `<div class="mt-0.5 text-[10px] italic text-slate-600 leading-tight">${assignment.note}</div>` : '';
+            if (assignment.full_name) {
+              if (isMyCell) {
+                html += `
+                  <div class="py-1 px-1.5 bg-sky-600 text-white rounded font-bold text-xs shadow-sm flex items-center justify-center gap-1">
+                    <span>★</span>
+                    <span>${assignment.full_name}</span>
+                  </div>
+                  ${noteHtml}
+                `;
+              } else {
+                html += `
+                  <div class="py-1 px-1.5 bg-slate-100 text-slate-800 rounded font-medium text-xs truncate" title="${assignment.full_name}">
+                    ${assignment.full_name}
+                  </div>
+                  ${noteHtml}
+                `;
+              }
             } else {
-              html += `
-                <div class="py-1 px-1.5 bg-slate-100 text-slate-800 rounded font-medium text-xs truncate" title="${assignment.full_name}">
-                  ${assignment.full_name}
-                </div>
-                ${noteHtml}
-              `;
+              html += `<div class="py-1 px-1.5 bg-slate-50 text-slate-500 rounded text-[11px] italic leading-tight">${assignment.note}</div>`;
             }
           } else {
-            html += `<span class="text-slate-300 text-[11px] italic">--</span>`;
+            html += `<span class="text-slate-300 text-[11px] italic">—</span>`;
           }
         }
 

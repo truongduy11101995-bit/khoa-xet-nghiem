@@ -99,12 +99,12 @@ def get_weekly_schedule(
     cursor.execute("SELECT * FROM positions ORDER BY sort_order ASC")
     positions = [dict(p) for p in cursor.fetchall()]
 
-    # Get schedules in this week range
+    # Get schedules in this week range (LEFT JOIN so note-only cells also appear)
     cursor.execute("""
         SELECT s.id, s.work_date, s.shift, s.note, s.position_id,
                u.id as user_id, u.username, u.full_name, u.title as user_title
         FROM schedules s
-        JOIN users u ON s.user_id = u.id
+        LEFT JOIN users u ON s.user_id = u.id
         WHERE s.work_date >= ? AND s.work_date <= ?
     """, (start_date, end_date))
     schedules = [dict(s) for s in cursor.fetchall()]
@@ -267,7 +267,7 @@ def export_schedule_excel(
     cursor.execute("""
         SELECT s.work_date, s.shift, s.position_id, s.note, u.full_name
         FROM schedules s
-        JOIN users u ON s.user_id = u.id
+        LEFT JOIN users u ON s.user_id = u.id
         WHERE s.work_date >= ? AND s.work_date <= ?
     """, (start_date, end_date))
     sched_rows = cursor.fetchall()
@@ -275,8 +275,12 @@ def export_schedule_excel(
 
     sched_map = {}
     for r in sched_rows:
-        note_str = f"\n({r['note']})" if r["note"] else ""
-        sched_map[f"{r['position_id']}_{r['work_date']}_{r['shift']}"] = f"{r['full_name']}{note_str}"
+        fn = r["full_name"] or ""
+        nt = r["note"] or ""
+        if fn and nt:
+            sched_map[f"{r['position_id']}_{r['work_date']}_{r['shift']}"] = f"{fn}\n({nt})"
+        else:
+            sched_map[f"{r['position_id']}_{r['work_date']}_{r['shift']}"] = fn or nt
 
     # Build workbook
     wb = openpyxl.Workbook()
@@ -344,18 +348,31 @@ def export_schedule_excel(
     # Shift sub-row or indicators
     row_idx = 7
     cat_names = {
-        "blood": "1. VỊ TRÍ LẤY MÁU NGOẠI TRÚ & NỘI TRÚ (2 PHÒNG LẤY MÁU)",
-        "machine": "2. VẬN HÀNH PHÒNG MÁY XÉT NGHIỆM (HUYẾT HỌC, SINH HÓA, ĐÔNG MÁU...)",
-        "warehouse": "3. QUẢN LÝ KHO HÓA CHẤT & VẬT TƯ TIÊU HAO",
-        "quality_2429": "4. QUẢN LÝ SỔ SÁCH & HỒ SƠ CHẤT LƯỢNG THEO QĐ 2429",
-        "direct": "5. THƯỜNG TRỰC CẤP CỨU & TRỰC ĐÊM 24/24"
+        "blood": "1. VỊ TRÍ LẤY MÁU NGOẠI TRÚ & NỘI TRÚ (DUY & TÚ KHÔNG LẤY MÁU; CÒN 5 NGƯỜI THÌ BỎ LM3)",
+        "machine": "2. VẬN HÀNH PHÒNG MÁY (PM1, PM2), QC ĐẦU NGÀY & KÝ DUYỆT KẾT QUẢ",
+        "warehouse": "3. QUẢN LÝ KHO HÓA CHẤT & HỒ SƠ CHẤT LƯỢNG (QĐ 2429/QĐ-BYT & ISO 15189:2022)",
+        "direct": "4. THƯỜNG TRỰC 24/24, RA TRỰC 24H & NGHỈ BÙ TUẦN (KHÔNG TÍNH RA TRỰC LÀ NGHỈ BÙ TUẦN)"
+    }
+
+    shift_label_map = {
+        "LM1": "Nguyên ngày\n(7h00 - 16h00)",
+        "LM2": "Sáng (7h-12h)\nChiều lên PM",
+        "LM3": "Sáng (7h-12h)\n(Bỏ khi 5 người)",
+        "QC_6AM": "Đầu ngày\n(6h00 - 7h00)",
+        "PM1": "Nguyên ngày\n(7h00 - 16h00)",
+        "PM2": "Nguyên ngày\n(7h00 - 16h00)",
+        "SIGN": "Nguyên ngày\n(7h00 - 16h00)",
+        "WAREHOUSE": "Chiều Thứ 5\n(13h00 - 16h00)",
+        "QUALITY_2429": "Chiều\n(13h00 - 17h00)",
+        "ON_DUTY": "24/24h",
+        "OFF_24H": "Ra trực 24h",
+        "WEEKLY_COMP": "Nguyên ngày",
     }
 
     current_cat = None
     for p in positions:
         if p["category"] != current_cat:
             current_cat = p["category"]
-            # Category banner row
             ws.merge_cells(f"A{row_idx}:I{row_idx}")
             cat_cell = ws[f"A{row_idx}"]
             cat_cell.value = cat_names.get(current_cat, current_cat.upper())
@@ -366,46 +383,23 @@ def export_schedule_excel(
                 ws.cell(row=row_idx, column=col).border = thin_border
             row_idx += 1
 
-        if p["category"] in ("warehouse", "quality_2429"):
-            ws.cell(row=row_idx, column=1, value=p["name"]).font = font_bold
-            ws.cell(row=row_idx, column=1).alignment = align_left
-            ws.cell(row=row_idx, column=2, value="Cả ngày").font = font_regular
-            ws.cell(row=row_idx, column=2).alignment = align_center
-            ws.merge_cells(f"C{row_idx}:I{row_idx}")
-            ws.cell(row=row_idx, column=3, value=p.get("description") or "").font = font_regular
-            ws.cell(row=row_idx, column=3).alignment = align_left
-            for col in range(1, 10):
-                ws.cell(row=row_idx, column=col).border = thin_border
-            row_idx += 1
-            continue
+        shift_code = "truc" if p["category"] == "direct" else "sang"
+        shift_label = shift_label_map.get(p["code"], "Nguyên ngày")
+        ws.cell(row=row_idx, column=1, value=p["name"]).font = font_bold
+        ws.cell(row=row_idx, column=1).alignment = align_left
+        ws.cell(row=row_idx, column=2, value=shift_label).font = font_regular
+        ws.cell(row=row_idx, column=2).alignment = align_center
 
-        if p["category"] == "direct":
-            shifts_for_pos = [("truc", "24/24h")]
-        elif p["code"] in ("BLOOD_THUONG_2", "MACH_1", "MACH_2"):
-            shifts_for_pos = [("sang", "Sáng\n(7h00 - 11h00)")]
-        elif p["code"] == "BLOOD_VIP":
-            shifts_for_pos = [("sang", "Nguyên ngày\n(7h00 - 15h00)")]
-        elif p["code"] == "MACH_SIGN_PM":
-            shifts_for_pos = [("chieu", "Chiều\n(13h00 - 17h00)")]
-        else:
-            shifts_for_pos = [("sang", "Sáng\n(7h00 - 11h00)"), ("chieu", "Chiều\n(13h00 - 17h00)")]
+        for day_i, d in enumerate(week_dates):
+            d_str = d.strftime("%Y-%m-%d")
+            assigned_name = sched_map.get(f"{p['id']}_{d_str}_{shift_code}", "")
+            cell = ws.cell(row=row_idx, column=3 + day_i, value=assigned_name)
+            cell.font = font_regular
+            cell.alignment = align_center
 
-        for s_i, (shift_code, shift_label) in enumerate(shifts_for_pos):
-            ws.cell(row=row_idx, column=1, value=p["name"] if s_i == 0 else "").font = font_bold
-            ws.cell(row=row_idx, column=1).alignment = align_left
-            ws.cell(row=row_idx, column=2, value=shift_label).font = font_regular
-            ws.cell(row=row_idx, column=2).alignment = align_center
-
-            for day_i, d in enumerate(week_dates):
-                d_str = d.strftime("%Y-%m-%d")
-                assigned_name = sched_map.get(f"{p['id']}_{d_str}_{shift_code}", "")
-                cell = ws.cell(row=row_idx, column=3 + day_i, value=assigned_name)
-                cell.font = font_regular
-                cell.alignment = align_center
-
-            for col in range(1, 10):
-                ws.cell(row=row_idx, column=col).border = thin_border
-            row_idx += 1
+        for col in range(1, 10):
+            ws.cell(row=row_idx, column=col).border = thin_border
+        row_idx += 1
 
     # Night shift section if direct
     for d_i, d in enumerate(week_dates):
