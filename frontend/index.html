@@ -184,6 +184,78 @@
         <!-- Injected by module1_schedule.js -->
       </div>
 
+      <!-- Fixed & Rotating Duty Rules (Hình 1 & Hình 2) -->
+      <div class="bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-sky-800 to-blue-900 text-white px-4 py-3 flex items-center justify-between cursor-pointer" onclick="document.getElementById('duty-rules-body').classList.toggle('hidden')">
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase">📋 Quy Định Phân Công Mảng Cố Định &amp; Vị Trí Xoay Tua Hằng Ngày (07 Nhân Sự)</h3>
+            <p class="text-[11px] text-sky-100">Ca Sáng: 7h00 – 12h00 • Ca Chiều: 13h00 – 16h00 • Bấm để thu gọn / mở rộng</p>
+          </div>
+          <span class="px-2.5 py-1 bg-white/15 rounded-lg text-[11px] font-bold">Ẩn / Hiện</span>
+        </div>
+
+        <div id="duty-rules-body" class="p-4 space-y-5 text-xs">
+          <!-- HÌNH 1 -->
+          <div>
+            <h4 class="font-extrabold text-sky-900 uppercase mb-2">1. Phân Công Mảng Cố Định Theo Cá Nhân (Thực hiện song song với lịch xoay tua)</h4>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-800 text-white text-[11px] uppercase">
+                    <th class="p-2.5 text-center w-10">STT</th>
+                    <th class="p-2.5 w-48">Nhân sự &amp; Chức vụ</th>
+                    <th class="p-2.5">Mảng phụ trách cố định</th>
+                    <th class="p-2.5 w-44 text-center">Thời điểm thực hiện</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr class="hover:bg-slate-50"><td class="p-2.5 text-center font-bold">1</td><td class="p-2.5"><b>CN. Lê Đình Tú</b><br><span class="inline-block mt-0.5 px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px] font-bold">Trưởng khoa</span></td><td class="p-2.5">Duyệt bảng dự trù hóa chất/vật tư tuần; ký duyệt báo cáo IQC/EQA, biên bản sự cố; giải quyết khiếu nại/sự cố mẫu với lâm sàng và Ban Giám đốc.</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded-full text-[10px] font-bold">Chiều thứ 5 &amp; khi phát sinh</span></td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-2.5 text-center font-bold">2</td><td class="p-2.5"><b>CN. Nguyễn Trường Duy</b><br><span class="inline-block mt-0.5 px-1.5 py-0.5 bg-sky-100 text-sky-800 rounded text-[10px] font-bold">KTV trưởng</span></td><td class="p-2.5">Làm hồ sơ QLCL theo Quyết định 2429; kiểm soát tài liệu, sổ sách vận hành; điều phối lịch trực – xoay tua của khoa.</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded-full text-[10px] font-bold">Chiều hằng ngày</span></td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-2.5 text-center font-bold">3</td><td class="p-2.5"><b>CN. Lê Phát Đại</b><br><span class="inline-block mt-0.5 px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">KTV</span></td><td class="p-2.5">Quản lý kho hóa chất – vật tư (kiểm tồn, nhập/xuất kho, đối chiếu số liệu dự trù tuần với LM1).</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded-full text-[10px] font-bold">Chiều thứ 5 hằng tuần</span></td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-2.5 text-center font-bold">4</td><td class="p-2.5"><b>CN. Tống Mọng Tiền</b><br><span class="inline-block mt-0.5 px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">KTV</span></td><td class="p-2.5">In ấn, đóng cuốn hồ sơ – sổ sách biểu mẫu khi thiếu; sắp xếp lưu trữ hồ sơ giấy tại khoa.</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded-full text-[10px] font-bold">Khi thiếu biểu mẫu</span></td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-2.5 text-center font-bold">5</td><td class="p-2.5"><b>CN. Lý Thị Mỹ Loan</b><br><span class="inline-block mt-0.5 px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">KTV</span></td><td class="p-2.5">Ghi nhiệt độ phòng, tủ lạnh hóa chất, tủ sinh phẩm/máu (sáng – chiều); kiểm tra hạn dùng (date) cuối tuần để báo ưu tiên dùng trước.</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded-full text-[10px] font-bold">Hằng ngày &amp; cuối tuần</span></td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-2.5 text-center font-bold">6</td><td class="p-2.5"><b>CN. Trương Huỳnh Anh Thư</b><br><span class="inline-block mt-0.5 px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">KTV</span></td><td class="p-2.5">Kiểm tra pha dung dịch khử khuẩn (Javel/Cloramin B), chốt thu gom – bàn giao rác thải y tế cuối ngày; theo dõi cơ số sinh phẩm/máu dự trữ.</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded-full text-[10px] font-bold">Hằng ngày (đầu/cuối giờ)</span></td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-2.5 text-center font-bold">7</td><td class="p-2.5"><b>CN. Phan Ngọc Như</b><br><span class="inline-block mt-0.5 px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">KTV</span></td><td class="p-2.5">Chạy mẫu ngoại kiểm (EQA) ngay khi mẫu về khoa, tổng hợp và nhập kết quả ngoại kiểm đúng hạn.</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded-full text-[10px] font-bold">Khi có mẫu ngoại kiểm</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- HÌNH 2 -->
+          <div>
+            <h4 class="font-extrabold text-sky-900 uppercase mb-2">2. Phân Công Vị Trí Xoay Tua Hằng Ngày</h4>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-800 text-white text-[11px] uppercase">
+                    <th class="p-2.5 w-36">Vị trí</th>
+                    <th class="p-2.5 w-1/2">Ca Sáng (7h00 – 12h00)</th>
+                    <th class="p-2.5 w-1/2">Ca Chiều (13h00 – 16h00)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="p-2.5"><span class="px-2 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded font-bold">LM1</span><div class="text-[10px] text-slate-500 mt-1">Lấy máu chính</div></td><td class="p-2.5">• Lấy máu ngoại trú nguyên buổi sáng.<br>• Hướng dẫn bệnh nhân tại khu lấy máu.</td><td class="p-2.5">• Trực lấy máu nguyên buổi chiều (đến 16h00); đi gửi đồ hấp tiệt trùng.<br>• <b>15h45:</b> Châm đầy ống nghiệm, kim, bông cồn tại bàn lấy máu cho tua trực.<br>• <b>Chiều thứ 5:</b> Lập dự trù VTTH tuần chuyển Đại &amp; Anh Tú.</td></tr>
+                  <tr><td class="p-2.5"><span class="px-2 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded font-bold">LM2</span><div class="text-[10px] text-slate-500 mt-1">Lấy máu phụ 1</div></td><td class="p-2.5">• Lấy máu ngoại trú; trả kết quả xét nghiệm (khi có KQ).<br>• <i>Lưu ý:</i> Khi thiếu LM3 thì kiêm tiếp nhận và chuyển mẫu lên PM.</td><td class="p-2.5">• Rút lên phòng máy làm <b>PM phụ</b> (hỗ trợ ly tâm, chạy máy, rửa máy cuối ngày).</td></tr>
+                  <tr><td class="p-2.5"><span class="px-2 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded font-bold">LM3</span><div class="text-[10px] text-slate-500 mt-1">Lấy máu phụ 2</div></td><td class="p-2.5">• Lấy máu ngoại trú.<br>• Tiếp nhận mẫu tại khu lấy máu và chuyển/bắn mẫu lên PM.</td><td class="p-2.5">• Rút lên phòng máy làm <b>PM phụ</b> (hỗ trợ chạy máy, hoặc phụ Duy hoàn thiện hồ sơ QLCL khi vắng bệnh).</td></tr>
+                  <tr><td class="p-2.5"><span class="px-2 py-0.5 bg-indigo-50 text-indigo-800 border border-indigo-200 rounded font-bold">PM1</span><div class="text-[10px] text-slate-500 mt-1">Phòng máy chính</div></td><td class="p-2.5">• Nhập QC tua trực đã chạy; chạy QC bổ sung đầu giờ (nếu thiếu).<br>• Vận hành dàn máy xét nghiệm nguyên buổi; xử lý khắc phục ngay nếu QC out.</td><td class="p-2.5">• Tiếp tục vận hành dàn máy xét nghiệm.<br>• <b>15h30:</b> Cùng PM phụ chạy rửa toàn bộ hệ thống máy cuối ngày.</td></tr>
+                  <tr><td class="p-2.5"><span class="px-2 py-0.5 bg-indigo-50 text-indigo-800 border border-indigo-200 rounded font-bold">PM2</span><div class="text-[10px] text-slate-500 mt-1">Hỗ trợ LM / Vi sinh</div></td><td class="p-2.5">• Phụ lấy máu đến 9h00 rồi lên PM phụ chạy máy.<br>• Nếu đầu giờ có mẫu KST hoặc Vi sinh thì lên PM làm ngay.</td><td class="p-2.5">• Chạy các XN chuyên biệt (KST, Vi sinh, nước tiểu) và hỗ trợ PM1.<br>• Hỗ trợ LM1 tiếp nhận/trả KQ lúc cao điểm.</td></tr>
+                  <tr><td class="p-2.5"><span class="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded font-bold">Ký tên</span><div class="text-[10px] text-slate-500 mt-1">Duyệt KQ &amp; Điều phối</div></td><td class="p-2.5">• <b>7h00:</b> Nhận bàn giao từ tua trực đêm; tiếp nhận mẫu từ PK/khoa lâm sàng gửi qua PM.<br>• Duyệt, ký trả KQ; gọi báo BS ngay khi có mẫu lỗi hoặc giá trị nguy hiểm.<br>• Đóng gói gửi mẫu ngoại viện; theo dõi và in báo lâm sàng khi có KQ gửi về.</td><td class="p-2.5">• Tiếp tục duyệt KQ; hỗ trợ LM1 tiếp nhận/trả KQ khi đông bệnh.<br>• <b>15h45:</b> Rà soát phần mềm Leonalpad đảm bảo không sót mẫu chưa trả KQ.<br>• <b>16h00:</b> Chốt sổ bàn giao cho tua trực đêm.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mt-3 p-3 rounded-xl bg-sky-50 border border-sky-200">
+              <div class="font-extrabold text-sky-900 uppercase text-[11px] mb-2">Quy Tắc Rút Gọn Khi Biến Động Quân Số (Nghỉ Bù Trực / Phép)</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
+                <div class="bg-white p-2.5 rounded-lg border border-sky-100"><b>1. Đủ 7 người:</b> Bố trí trọn vẹn 6 vị trí xoay tua; người thứ 7 (Trưởng khoa hoặc KTV trưởng) chuyên trách điều hành, làm hồ sơ QLCL, kiểm tra kho và bọc lót khâu cao điểm.</div>
+                <div class="bg-white p-2.5 rounded-lg border border-sky-100"><b>2. Còn 6 người (1 người nghỉ bù):</b> Xếp đủ 6 vị trí (LM1, LM2, LM3, PM1, PM2, Ký tên); ưu tiên xếp người phụ trách hồ sơ chiều vào vị trí PM phụ chiều để chủ động thời gian.</div>
+                <div class="bg-white p-2.5 rounded-lg border border-sky-100"><b>3. Còn 5 người (2 người nghỉ bù/phép):</b> Bỏ vị trí LM3; khi đó LM2 kiêm nhiệm tiếp nhận và chuyển mẫu lên PM vào buổi sáng.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Shift Handover Section: Ai Trực Ra - Ai Trực Vào (Chỉ 01 KTV/ca) -->
       <div class="bg-white rounded-2xl border border-purple-200 shadow-sm overflow-hidden">
         <div class="bg-gradient-to-r from-purple-800 to-indigo-800 text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
