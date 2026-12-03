@@ -200,9 +200,7 @@ function initModuleRouting() {
     { id: 'tab-leave', mod: 'leave' },
     { id: 'tab-documents', mod: 'documents' },
     { id: 'tab-inventory', mod: 'inventory' },
-    { id: 'tab-profiles', mod: 'profiles' },
-    { id: 'tab-environment', mod: 'environment' },
-    { id: 'tab-qaqc', mod: 'qaqc' }
+    { id: 'tab-profiles', mod: 'profiles' }
   ];
 
   tabs.forEach(t => {
@@ -225,15 +223,13 @@ function switchModule(modName) {
 
   currentModule = modName;
 
-  // Update tabs visual (7 main modules)
+  // Update tabs visual (5 main modules)
   const navButtons = {
     'schedule': document.getElementById('tab-schedule'),
     'leave': document.getElementById('tab-leave'),
     'documents': document.getElementById('tab-documents'),
     'inventory': document.getElementById('tab-inventory'),
-    'profiles': document.getElementById('tab-profiles'),
-    'environment': document.getElementById('tab-environment'),
-    'qaqc': document.getElementById('tab-qaqc')
+    'profiles': document.getElementById('tab-profiles')
   };
 
   const modViews = {
@@ -241,9 +237,7 @@ function switchModule(modName) {
     'leave': document.getElementById('view-leave'),
     'documents': document.getElementById('view-documents'),
     'inventory': document.getElementById('view-inventory'),
-    'profiles': document.getElementById('view-profiles'),
-    'environment': document.getElementById('view-environment'),
-    'qaqc': document.getElementById('view-qaqc')
+    'profiles': document.getElementById('view-profiles')
   };
 
   Object.keys(navButtons).forEach(key => {
@@ -271,13 +265,6 @@ function switchModule(modName) {
     window.loadInventoryModule();
   } else if (modName === 'profiles' && window.loadProfilesModule) {
     window.loadProfilesModule();
-  } else if (modName === 'environment' && window.loadEnvironmentModule) {
-    window.loadEnvironmentModule();
-  } else if (modName === 'qaqc') {
-    const qaqcFrame = document.getElementById('qaqc-module-frame');
-    if (qaqcFrame && qaqcFrame.getAttribute('src') === 'about:blank') {
-      qaqcFrame.setAttribute('src', qaqcFrame.getAttribute('data-src') || '/static/qaqc.html');
-    }
   }
 }
 

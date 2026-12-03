@@ -518,37 +518,256 @@ window.deleteShiftHandover = async function(id) {
   }
 };
 
-window.printShiftHandoverForm = function() {
-  const dateVal = document.getElementById('ho-date')?.value || '';
+window.openGiaoBanModal = function() {
+  let modal = document.getElementById('giao-ban-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'giao-ban-modal';
+    modal.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto';
+    document.body.appendChild(modal);
+  }
+
+  const dateVal = document.getElementById('ho-date')?.value || formatDateToISO(new Date());
   const parts = dateVal.split('-');
-  const dStr = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : '……/……/202…';
+  const dStr = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : '……/……/2026';
   const outEl = document.getElementById('ho-outgoing-user');
   const inEl = document.getElementById('ho-incoming-user');
-  const outName = outEl && outEl.selectedIndex > 0 ? outEl.options[outEl.selectedIndex].text : '………………………………';
-  const inName = inEl && inEl.selectedIndex > 0 ? inEl.options[inEl.selectedIndex].text : '………………………………';
+  const outName = outEl && outEl.selectedIndex > 0 ? outEl.options[outEl.selectedIndex].text : '';
+  const inName = inEl && inEl.selectedIndex > 0 ? inEl.options[inEl.selectedIndex].text : '';
   const eqNote = document.getElementById('ho-equipment')?.value?.trim() || '';
   const smpNote = document.getElementById('ho-samples')?.value?.trim() || '';
   const extraNote = document.getElementById('ho-notes')?.value?.trim() || '';
+
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('giaoBanDraft_' + dateVal) || '{}'); } catch (e) {}
+
+  const v = (k, def = '') => (saved[k] !== undefined ? saved[k] : def).replace(/"/g, '&quot;');
+  const chk = (k, def = false) => (saved[k] !== undefined ? saved[k] : def) ? 'checked' : '';
+
+  modal.classList.remove('hidden');
+  modal.innerHTML = `
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-sky-800 to-indigo-800 px-5 py-3.5 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-extrabold text-sm sm:text-base uppercase">📝 Nhập Online &amp; In Biên Bản Bàn Giao Tua Trực (${dStr})</h3>
+          <p class="text-[11px] text-sky-100">Các bạn nhập trực tiếp số liệu bên dưới rồi bấm <b>"🖨️ In Biên Bản A4"</b> (tự động lưu nháp trên máy).</p>
+        </div>
+        <button onclick="document.getElementById('giao-ban-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold text-xs">✕ Đóng</button>
+      </div>
+
+      <div id="gb-form-body" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs text-slate-800">
+        <!-- Header Meta -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div>
+            <label class="font-bold block mb-1">Giờ bàn giao:</label>
+            <input id="gb-time" type="text" value="${v('gb_time', '07 giờ 00')}" class="w-full p-1.5 border rounded-lg bg-white">
+          </div>
+          <div>
+            <label class="font-bold block mb-1">Chế độ trực:</label>
+            <select id="gb-shift-mode" class="w-full p-1.5 border rounded-lg bg-white">
+              <option value="day" ${v('gb_shift_mode') === 'day' ? 'selected' : ''}>Ca ngày (07h–16h)</option>
+              <option value="night" ${v('gb_shift_mode', 'night') === 'night' ? 'selected' : ''}>Ca đêm (16h–07h)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">KTV ra trực bàn giao:</label>
+            <input id="gb-out-name" type="text" value="${v('gb_out_name', outName)}" placeholder="Họ tên KTV ra trực" class="w-full p-1.5 border rounded-lg bg-white">
+          </div>
+          <div>
+            <label class="font-bold block mb-1">KTV nhận trực tiếp nhận:</label>
+            <input id="gb-in-name" type="text" value="${v('gb_in_name', inName)}" placeholder="Họ tên KTV nhận trực" class="w-full p-1.5 border rounded-lg bg-white">
+          </div>
+        </div>
+
+        <!-- A.1 -->
+        <div>
+          <h4 class="font-extrabold text-sky-900 uppercase mb-2">A.1. Báo cáo số liệu chuyên môn (Ngày ${dStr})</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+            <div><label class="block text-[11px] font-semibold">XN nội trú (ca)</label><input id="gb-n-noitru" value="${v('gb_n_noitru')}" class="w-full p-1.5 border rounded"></div>
+            <div><label class="block text-[11px] font-semibold">XN ngoại trú (ca)</label><input id="gb-n-ngoaitru" value="${v('gb_n_ngoaitru')}" class="w-full p-1.5 border rounded"></div>
+            <div><label class="block text-[11px] font-semibold">Khám sức khỏe (ca)</label><input id="gb-n-ksk" value="${v('gb_n_ksk')}" class="w-full p-1.5 border rounded"></div>
+            <div><label class="block text-[11px] font-semibold">Tổng số XN gửi (ca)</label><input id="gb-n-gui" value="${v('gb_n_gui')}" class="w-full p-1.5 border rounded"></div>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-9 gap-2">
+            <div><label class="block text-[10px]">Vi sinh</label><input id="gb-visinh" value="${v('gb_visinh')}" class="w-full p-1 border rounded"></div>
+            <div><label class="block text-[10px]">Ký sinh trùng</label><input id="gb-kst" value="${v('gb_kst')}" class="w-full p-1 border rounded"></div>
+            <div><label class="block text-[10px]">PCR</label><input id="gb-pcr" value="${v('gb_pcr')}" class="w-full p-1 border rounded"></div>
+            <div><label class="block text-[10px]">Sinh hóa</label><input id="gb-sh" value="${v('gb_sh')}" class="w-full p-1 border rounded"></div>
+            <div><label class="block text-[10px]">Huyết học</label><input id="gb-hh" value="${v('gb_hh')}" class="w-full p-1 border rounded"></div>
+            <div><label class="block text-[10px]">Miễn dịch</label><input id="gb-md" value="${v('gb_md')}" class="w-full p-1 border rounded"></div>
+            <div><label class="block text-[10px]">Đông máu</label><input id="gb-dm" value="${v('gb_dm')}" class="w-full p-1 border rounded"></div>
+            <div><label class="block text-[10px]">Khí máu</label><input id="gb-km" value="${v('gb_km')}" class="w-full p-1 border rounded"></div>
+            <div><label class="block text-[10px]">Tiền sản</label><input id="gb-ts" value="${v('gb_ts')}" class="w-full p-1 border rounded"></div>
+          </div>
+        </div>
+
+        <!-- A.2 -->
+        <div>
+          <h4 class="font-extrabold text-sky-900 uppercase mb-2">A.2. Kiểm kê chế phẩm máu (Tủ Haier HXC-106: 2–6°C) &amp; NB truyền máu</h4>
+          <table class="w-full border-collapse border border-slate-300 text-[11px] mb-2">
+            <thead class="bg-slate-100">
+              <tr>
+                <th class="border p-1.5 text-left">Chế phẩm máu</th>
+                <th class="border p-1.5 w-14">Nhóm A</th><th class="border p-1.5 w-14">Nhóm B</th><th class="border p-1.5 w-14">Nhóm O</th><th class="border p-1.5 w-14">Nhóm AB</th>
+                <th class="border p-1.5 w-24">Lĩnh / Mua mới</th><th class="border p-1.5">Hạn dùng / Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border p-1 font-semibold">Khối hồng cầu lắng (HCL 250/350ml)</td>
+                <td class="border p-1"><input id="gb-hcl-a" value="${v('gb_hcl_a')}" class="w-full p-1 border rounded text-center"></td>
+                <td class="border p-1"><input id="gb-hcl-b" value="${v('gb_hcl_b')}" class="w-full p-1 border rounded text-center"></td>
+                <td class="border p-1"><input id="gb-hcl-o" value="${v('gb_hcl_o')}" class="w-full p-1 border rounded text-center"></td>
+                <td class="border p-1"><input id="gb-hcl-ab" value="${v('gb_hcl_ab')}" class="w-full p-1 border rounded text-center"></td>
+                <td class="border p-1"><input id="gb-hcl-mua" value="${v('gb_hcl_mua')}" class="w-full p-1 border rounded"></td>
+                <td class="border p-1"><input id="gb-hcl-note" value="${v('gb_hcl_note')}" class="w-full p-1 border rounded"></td>
+              </tr>
+              <tr>
+                <td class="border p-1 font-semibold">Huyết tương tươi đông lạnh (HTĐL)</td>
+                <td class="border p-1"><input id="gb-ht-a" value="${v('gb_ht_a')}" class="w-full p-1 border rounded text-center"></td>
+                <td class="border p-1"><input id="gb-ht-b" value="${v('gb_ht_b')}" class="w-full p-1 border rounded text-center"></td>
+                <td class="border p-1"><input id="gb-ht-o" value="${v('gb_ht_o')}" class="w-full p-1 border rounded text-center"></td>
+                <td class="border p-1"><input id="gb-ht-ab" value="${v('gb_ht_ab')}" class="w-full p-1 border rounded text-center"></td>
+                <td class="border p-1"><input id="gb-ht-mua" value="${v('gb_ht_mua')}" class="w-full p-1 border rounded"></td>
+                <td class="border p-1"><input id="gb-ht-note" value="${v('gb_ht_note')}" class="w-full p-1 border rounded"></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="text-[11px] font-bold mb-1">Danh sách NB truyền máu cần lưu ý (nếu có):</div>
+          <textarea id="gb-blood-patients" rows="2" placeholder="VD: 01 | Nguyễn Văn A | 55 | ICU | 1 HCL O+ | Túi ..." class="w-full p-1.5 border rounded-lg">${saved['gb_blood_patients'] || ''}</textarea>
+        </div>
+
+        <!-- B -->
+        <div>
+          <h4 class="font-extrabold text-sky-900 uppercase mb-2">B. Tình trạng thiết bị, chuỗi lạnh, hóa chất &amp; ATSH Cấp II</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+            <div class="p-2.5 border rounded-xl bg-slate-50 space-y-1.5">
+              <label class="flex items-center gap-2 font-semibold"><input type="checkbox" id="gb-eq-ok" ${chk('gb_eq_ok', true)}> Các máy XN đầy đủ, hoạt động tốt</label>
+              <label class="flex items-center gap-2 font-semibold"><input type="checkbox" id="gb-lis-ok" ${chk('gb_lis_ok', true)}> Thiết bị hỗ trợ &amp; LIS LeoHospital V2.0 ổn định</label>
+              <label class="flex items-center gap-2 font-semibold"><input type="checkbox" id="gb-temp-ok" ${chk('gb_temp_ok', true)}> Nhiệt độ chuỗi lạnh đạt giới hạn cho phép</label>
+              <input id="gb-eq-note" value="${v('gb_eq_note', eqNote)}" placeholder="Ghi chú lỗi máy / xử lý..." class="w-full p-1.5 border rounded bg-white">
+            </div>
+            <div class="p-2.5 border rounded-xl bg-slate-50 space-y-1.5">
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-[10px] font-bold">Tủ HC (2–8°C)</label><input id="gb-t-hc" value="${v('gb_t_hc', '4.5')}" class="w-full p-1 border rounded bg-white"></div>
+                <div><label class="text-[10px] font-bold">Tủ máu (2–6°C)</label><input id="gb-t-mau" value="${v('gb_t_mau', '4.0')}" class="w-full p-1 border rounded bg-white"></div>
+                <div><label class="text-[10px] font-bold">Tủ âm (-20°C)</label><input id="gb-t-am" value="${v('gb_t_am', '-20')}" class="w-full p-1 border rounded bg-white"></div>
+                <div><label class="text-[10px] font-bold">Phòng máy (°C)</label><input id="gb-t-pm" value="${v('gb_t_pm', '24')}" class="w-full p-1 border rounded bg-white"></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+            <div>
+              <label class="font-bold block mb-1">Hóa chất, VTTH &amp; Hộp chống sốc:</label>
+              <label class="inline-flex items-center gap-1.5 mr-3"><input type="checkbox" id="gb-hc-ok" ${chk('gb_hc_ok', true)}> Đầy đủ</label>
+              <input id="gb-hc-note" value="${v('gb_hc_note', extraNote)}" placeholder="Tên hóa chất / số lô / SL cần bổ sung (nếu thiếu)..." class="w-full p-1.5 border rounded mt-1">
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Mẫu đang chạy dở / Gửi Hòa Hảo - Thiên Ân:</label>
+              <input id="gb-smp-note" value="${v('gb_smp_note', smpNote)}" placeholder="Ghi chú mẫu tồn / mẫu gửi..." class="w-full p-1.5 border rounded">
+              <div class="flex flex-wrap gap-3 mt-1.5 text-[11px]">
+                <label class="inline-flex items-center gap-1"><input type="checkbox" id="gb-cln-1" ${chk('gb_cln_1', true)}> Khử khuẩn mặt bàn</label>
+                <label class="inline-flex items-center gap-1"><input type="checkbox" id="gb-cln-2" ${chk('gb_cln_2', true)}> Đóng gói chất thải</label>
+                <label class="inline-flex items-center gap-1"><input type="checkbox" id="gb-cln-3" ${chk('gb_cln_3', true)}> Khóa kho hóa chất</label>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">Ca bất thường / Giá trị nguy kịch (Read-back &lt; 15 phút) / Mẫu từ chối (nếu có):</label>
+            <textarea id="gb-critical" rows="2" placeholder="VD: 01 | 240012 | Trần Văn B | Cấp cứu | K+ 6.8 mmol/L | Đã báo BS lúc 22h15" class="w-full p-1.5 border rounded-lg">${saved['gb_critical'] || ''}</textarea>
+          </div>
+        </div>
+
+        <!-- C -->
+        <div>
+          <h4 class="font-extrabold text-sky-900 uppercase mb-2">C. Nội dung báo cáo giao ban khoa &amp; Ý kiến chỉ đạo</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
+            <div><label class="font-semibold">Giờ họp giao ban:</label><input id="gb-meet-time" value="${v('gb_meet_time', '07 giờ 15')}" class="w-full p-1.5 border rounded"></div>
+            <div><label class="font-semibold">Nhân sự có mặt:</label><input id="gb-present" value="${v('gb_present', '07/07')}" class="w-full p-1.5 border rounded"></div>
+            <div><label class="font-semibold">Vắng (nếu có):</label><input id="gb-absent" value="${v('gb_absent', 'Không')}" class="w-full p-1.5 border rounded"></div>
+          </div>
+          <div class="space-y-2">
+            <div><label class="font-semibold">1. Báo cáo tình hình hoạt động &amp; Chỉ đạo BV:</label><textarea id="gb-c1" rows="2" class="w-full p-1.5 border rounded">${saved['gb_c1'] || ''}</textarea></div>
+            <div><label class="font-semibold">2. Ý kiến đề xuất nhân viên &amp; Lãnh đạo khoa:</label><textarea id="gb-c2" rows="2" class="w-full p-1.5 border rounded">${saved['gb_c2'] || ''}</textarea></div>
+            <div><label class="font-semibold">3. Kết luận của Trưởng khoa / Chủ trì giao ban:</label><textarea id="gb-c3" rows="2" class="w-full p-1.5 border rounded">${saved['gb_c3'] || ''}</textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <button onclick="saveGiaoBanDraft('${dateVal}')" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-800 text-white font-bold rounded-xl text-xs">💾 Lưu Nháp</button>
+        <button onclick="printGiaoBanFromModal('${dateVal}', '${dStr}')" class="px-4 py-2 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl text-xs shadow">🖨️ In Biên Bản A4 (Đã Điền)</button>
+      </div>
+    </div>
+  `;
+};
+
+window.saveGiaoBanDraft = function(dateVal) {
+  const ids = [
+    'gb-time','gb-shift-mode','gb-out-name','gb-in-name',
+    'gb-n-noitru','gb-n-ngoaitru','gb-n-ksk','gb-n-gui',
+    'gb-visinh','gb-kst','gb-pcr','gb-sh','gb-hh','gb-md','gb-dm','gb-km','gb-ts',
+    'gb-hcl-a','gb-hcl-b','gb-hcl-o','gb-hcl-ab','gb-hcl-mua','gb-hcl-note',
+    'gb-ht-a','gb-ht-b','gb-ht-o','gb-ht-ab','gb-ht-mua','gb-ht-note',
+    'gb-blood-patients','gb-eq-note','gb-t-hc','gb-t-mau','gb-t-am','gb-t-pm',
+    'gb-hc-note','gb-smp-note','gb-critical','gb-meet-time','gb-present','gb-absent','gb-c1','gb-c2','gb-c3'
+  ];
+  const chks = ['gb-eq-ok','gb-lis-ok','gb-temp-ok','gb-hc-ok','gb-cln-1','gb-cln-2','gb-cln-3'];
+  const data = {};
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) data[id.replace(/-/g, '_')] = el.value;
+  });
+  chks.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) data[id.replace(/-/g, '_')] = el.checked;
+  });
+  localStorage.setItem('giaoBanDraft_' + dateVal, JSON.stringify(data));
+  showToast('Đã lưu nháp biên bản giao ban!', 'success');
+  return data;
+};
+
+window.printGiaoBanFromModal = function(dateVal, dStr) {
+  const d = saveGiaoBanDraft(dateVal);
+  const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  const outName = d.gb_out_name || '………………………………';
+  const inName = d.gb_in_name || '………………………………';
+  const isDay = d.gb_shift_mode === 'day';
+
+  const parsePipeRows = (txt, cols) => {
+    const lines = String(txt || '').split('\n').map(l => l.trim()).filter(Boolean);
+    let html = '';
+    for (let i = 0; i < Math.max(3, lines.length); i++) {
+      const cells = lines[i] ? lines[i].split('|').map(c => c.trim()) : [];
+      html += '<tr>';
+      for (let c = 0; c < cols; c++) {
+        const val = c === 0 ? (cells[0] || `0${i+1}`) : (cells[c] || '');
+        html += `<td${c===0?' style="text-align:center;"':''}>${esc(val)}</td>`;
+      }
+      html += '</tr>';
+    }
+    return html;
+  };
 
   const win = window.open('', '_blank', 'width=960,height=1100');
   if (!win) return;
   win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Biên bản bàn giao tua trực - ${dStr}</title>
   <style>
     @page { size: A4 portrait; margin: 12mm 14mm 12mm 18mm; }
-    body { font-family: "Times New Roman", serif; font-size: 11pt; color: #000; line-height: 1.3; margin: 0; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 10pt; }
-    th, td { border: 1px solid #16365C; padding: 4px 6px; vertical-align: middle; }
+    body { font-family: "Times New Roman", serif; font-size: 11pt; color: #000; line-height: 1.28; margin: 0; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 5px; font-size: 9.8pt; }
+    th, td { border: 1px solid #16365C; padding: 3.5px 5px; vertical-align: middle; }
     th { background: #EEF3F8; color: #16365C; font-weight: bold; text-align: center; }
     .no-bdr td { border: none !important; }
-    h2 { text-align: center; color: #16365C; font-size: 15pt; margin: 6px 0 8px; text-transform: uppercase; }
-    .sec { color: #16365C; font-weight: bold; margin: 8px 0 3px; font-size: 11pt; }
-    .sub { color: #1F4E79; font-weight: bold; margin: 5px 0 3px; font-size: 10.5pt; }
-    .box { min-height: 36px; border: 1px solid #16365C; padding: 5px 8px; margin-bottom: 5px; }
-    .sig td { height: 75px; vertical-align: top; text-align: center; }
-    .sig-name { margin-top: 42px; font-weight: bold; }
+    h2 { text-align: center; color: #16365C; font-size: 14.5pt; margin: 4px 0 6px; text-transform: uppercase; }
+    .sec { color: #16365C; font-weight: bold; margin: 7px 0 2px; font-size: 10.5pt; }
+    .sub { color: #1F4E79; font-weight: bold; margin: 4px 0 2px; font-size: 10pt; }
+    .box { min-height: 30px; border: 1px solid #16365C; padding: 4px 6px; margin-bottom: 4px; font-size: 10pt; }
+    .sig td { height: 70px; vertical-align: top; text-align: center; }
+    .sig-name { margin-top: 38px; font-weight: bold; }
   </style></head><body>
   <table class="no-bdr"><tr>
-    <td style="width:14%;text-align:center;"><img src="/static/assets/logo.png" style="width:52px;height:52px;object-fit:contain;"></td>
+    <td style="width:14%;text-align:center;"><img src="/static/assets/logo.png" style="width:50px;height:50px;object-fit:contain;"></td>
     <td style="width:36%;text-align:center;font-size:9.5pt;">
       <div style="color:#16365C;">SỞ Y TẾ TỈNH VĨNH LONG</div>
       <div style="color:#16365C;font-weight:bold;">BỆNH VIỆN ĐA KHOA THIÊN ÂN</div>
@@ -561,73 +780,61 @@ window.printShiftHandoverForm = function() {
   </tr></table>
   <h2>BIÊN BẢN BÀN GIAO TUA TRỰC</h2>
   <table>
-    <tr><td style="width:50%;">Thời gian bàn giao: …… giờ ……, ngày ${dStr}</td><td>Chế độ trực: ☐ Ca ngày (07h–16h) &nbsp; ☐ Ca đêm (16h–07h)</td></tr>
-    <tr><td><b>KTV ra trực (……/……):</b> ${outName}</td><td><b>KTV nhận trực (……/……):</b> ${inName}</td></tr>
+    <tr><td style="width:50%;">Thời gian bàn giao: ${esc(d.gb_time || '…… giờ ……')}, ngày ${dStr}</td><td>Chế độ trực: ${isDay?'☑':'☐'} Ca ngày (07h–16h) &nbsp; ${!isDay?'☑':'☐'} Ca đêm (16h–07h)</td></tr>
+    <tr><td><b>KTV ra trực:</b> ${esc(outName)}</td><td><b>KTV nhận trực:</b> ${esc(inName)}</td></tr>
   </table>
   <div class="sec">A. BÁO CÁO TRỰC NGÀY ${dStr}</div>
   <div class="sub">1. Báo cáo số liệu chuyên môn:</div>
   <table>
     <tr><th colspan="2">Tổng số XN nội trú</th><th colspan="2">Tổng số XN ngoại trú</th><th>Khám sức khỏe (KSK)</th><th>Tổng số XN gửi</th></tr>
-    <tr><td colspan="2" style="text-align:center;">……………… ca</td><td colspan="2" style="text-align:center;">……………… ca</td><td style="text-align:center;">……………… ca</td><td style="text-align:center;">……………… ca</td></tr>
-    <tr><td><b>Vi sinh (nuôi cấy)</b></td><td></td><td><b>Sinh hóa</b></td><td></td><td><b>Đông máu</b></td><td></td></tr>
-    <tr><td><b>Ký sinh trùng</b></td><td></td><td><b>Huyết học</b></td><td></td><td><b>Khí máu</b></td><td></td></tr>
-    <tr><td><b>PCR</b></td><td></td><td><b>Miễn dịch</b></td><td></td><td><b>Tiền sản</b></td><td></td></tr>
+    <tr><td colspan="2" style="text-align:center;">${esc(d.gb_n_noitru || '………')} ca</td><td colspan="2" style="text-align:center;">${esc(d.gb_n_ngoaitru || '………')} ca</td><td style="text-align:center;">${esc(d.gb_n_ksk || '………')} ca</td><td style="text-align:center;">${esc(d.gb_n_gui || '………')} ca</td></tr>
+    <tr><td><b>Vi sinh (nuôi cấy)</b></td><td style="text-align:center;">${esc(d.gb_visinh)}</td><td><b>Sinh hóa</b></td><td style="text-align:center;">${esc(d.gb_sh)}</td><td><b>Đông máu</b></td><td style="text-align:center;">${esc(d.gb_dm)}</td></tr>
+    <tr><td><b>Ký sinh trùng</b></td><td style="text-align:center;">${esc(d.gb_kst)}</td><td><b>Huyết học</b></td><td style="text-align:center;">${esc(d.gb_hh)}</td><td><b>Khí máu</b></td><td style="text-align:center;">${esc(d.gb_km)}</td></tr>
+    <tr><td><b>PCR</b></td><td style="text-align:center;">${esc(d.gb_pcr)}</td><td><b>Miễn dịch</b></td><td style="text-align:center;">${esc(d.gb_md)}</td><td><b>Tiền sản</b></td><td style="text-align:center;">${esc(d.gb_ts)}</td></tr>
   </table>
   <div class="sub">2. Báo cáo mua, sử dụng và tồn kho chế phẩm máu (Tủ trữ máu Haier HXC-106: 2°C – 6°C)</div>
-  <div><b>2.1. Bảng kiểm kê số lượng máu tồn kho &amp; lĩnh / mua mới trong tua trực:</b></div>
   <table>
-    <tr><th>Chế phẩm máu</th><th>Nhóm A</th><th>Nhóm B</th><th>Nhóm O</th><th>Nhóm AB</th><th>Lĩnh / Mua mới</th><th>Hạn dùng gần nhất / Ghi chú</th></tr>
-    <tr><td>Khối hồng cầu lắng (HCL 250 / 350 ml)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>Huyết tương tươi đông lạnh (HTĐL)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>Chế phẩm khác: …………………………</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>Chế phẩm máu</th><th>Nhóm A</th><th>Nhóm B</th><th>Nhóm O</th><th>Nhóm AB</th><th>Lĩnh / Mua mới</th><th>Hạn dùng / Ghi chú</th></tr>
+    <tr><td>Khối hồng cầu lắng (HCL 250 / 350 ml)</td><td style="text-align:center;">${esc(d.gb_hcl_a)}</td><td style="text-align:center;">${esc(d.gb_hcl_b)}</td><td style="text-align:center;">${esc(d.gb_hcl_o)}</td><td style="text-align:center;">${esc(d.gb_hcl_ab)}</td><td>${esc(d.gb_hcl_mua)}</td><td>${esc(d.gb_hcl_note)}</td></tr>
+    <tr><td>Huyết tương tươi đông lạnh (HTĐL)</td><td style="text-align:center;">${esc(d.gb_ht_a)}</td><td style="text-align:center;">${esc(d.gb_ht_b)}</td><td style="text-align:center;">${esc(d.gb_ht_o)}</td><td style="text-align:center;">${esc(d.gb_ht_ab)}</td><td>${esc(d.gb_ht_mua)}</td><td>${esc(d.gb_ht_note)}</td></tr>
   </table>
-  <div><b>2.2. Danh sách người bệnh truyền máu &amp; chế phẩm máu cần lưu ý (Crossmatch / túi máu cận hạn):</b></div>
   <table>
-    <tr><th style="width:40px;">STT</th><th>Họ và tên người bệnh</th><th style="width:50px;">Tuổi</th><th>Khoa / Phòng</th><th>Chế phẩm, Nhóm máu &amp; Số lượng</th><th>Mã túi máu / Ghi chú phản ứng</th></tr>
-    <tr><td style="text-align:center;">01</td><td></td><td></td><td></td><td></td><td></td></tr>
-    <tr><td style="text-align:center;">02</td><td></td><td></td><td></td><td></td><td></td></tr>
-    <tr><td style="text-align:center;">03</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th style="width:36px;">STT</th><th>Họ và tên người bệnh</th><th style="width:45px;">Tuổi</th><th>Khoa / Phòng</th><th>Chế phẩm, Nhóm máu &amp; SL</th><th>Mã túi máu / Ghi chú phản ứng</th></tr>
+    ${parsePipeRows(d.gb_blood_patients, 6)}
   </table>
   <div class="sec">B. TÌNH TRẠNG THIẾT BỊ, HÓA CHẤT, CA BẤT THƯỜNG VÀ VỆ SINH ATSH CẤP II</div>
-  <div class="sub">1. Tình trạng máy móc, thiết bị xét nghiệm, phần mềm LIS và nhiệt độ chuỗi lạnh</div>
   <table>
-    <tr><th>Hạng mục kiểm tra</th><th>Đánh giá trạng thái (Đánh dấu ✓)</th><th>Ghi chú lỗi / Nhiệt độ thực tế / Xử lý</th></tr>
-    <tr><td>Các máy xét nghiệm (Huyết học, Sinh hóa, Miễn dịch, Ký sinh trùng, Nước tiểu, Đông máu)</td><td>☐ Thiết bị đầy đủ, hoạt động tốt<br>☐ Có thiết bị hư hỏng / báo lỗi</td><td>${eqNote}</td></tr>
-    <tr><td>Thiết bị hỗ trợ (Ly tâm, Kính hiển vi, Tủ ATSH Cấp II, Nồi hấp) &amp; Phần mềm LIS LeoHospital V2.0</td><td>☐ Hoạt động ổn định, kết nối tốt<br>☐ Gián đoạn / Lỗi kết nối</td><td></td></tr>
-    <tr><td>Nhiệt độ chuỗi lạnh: Tủ HC (2–8°C), Tủ máu (2–6°C), Tủ âm (-20°C), Phòng máy</td><td>☐ Đạt giới hạn cho phép<br>☐ Vượt ngưỡng nhiệt độ</td><td>Tủ HC: ……°C | Tủ máu: ……°C<br>Tủ âm: ……°C | Phòng máy: ……°C</td></tr>
+    <tr><th>Hạng mục kiểm tra</th><th>Đánh giá trạng thái</th><th>Ghi chú lỗi / Nhiệt độ thực tế / Xử lý</th></tr>
+    <tr><td>Các máy xét nghiệm (Huyết học, Sinh hóa, Miễn dịch, KST, Nước tiểu, Đông máu)</td><td>${d.gb_eq_ok?'☑':'☐'} Đầy đủ, hoạt động tốt<br>${!d.gb_eq_ok?'☑':'☐'} Có thiết bị hư hỏng / báo lỗi</td><td>${esc(d.gb_eq_note)}</td></tr>
+    <tr><td>Thiết bị hỗ trợ &amp; Phần mềm LIS LeoHospital V2.0</td><td>${d.gb_lis_ok?'☑':'☐'} Ổn định, kết nối tốt<br>${!d.gb_lis_ok?'☑':'☐'} Gián đoạn / Lỗi kết nối</td><td></td></tr>
+    <tr><td>Nhiệt độ chuỗi lạnh: Tủ HC (2–8°C), Tủ máu (2–6°C), Tủ âm (-20°C), Phòng máy</td><td>${d.gb_temp_ok?'☑':'☐'} Đạt giới hạn cho phép<br>${!d.gb_temp_ok?'☑':'☐'} Vượt ngưỡng nhiệt độ</td><td>Tủ HC: ${esc(d.gb_t_hc)}°C | Tủ máu: ${esc(d.gb_t_mau)}°C<br>Tủ âm: ${esc(d.gb_t_am)}°C | Phòng máy: ${esc(d.gb_t_pm)}°C</td></tr>
   </table>
-  <div class="sub">2. Tình trạng hóa chất, thuốc thử, vật tư tiêu hao và hộp chống sốc phản vệ</div>
   <table>
-    <tr><th>Trạng thái hóa chất &amp; vật tư</th><th>Chi tiết hóa chất / vật tư cận mức hoặc thiếu cần bổ sung</th></tr>
-    <tr><td>☐ Hóa chất, VTTH &amp; Hộp chống sốc đầy đủ<br>☐ Có hóa chất / vật tư thiếu hoặc cận hạn</td><td>Ghi rõ tên hóa chất / số lô / số lượng cần bổ sung: ${extraNote}</td></tr>
+    <tr><th style="width:42%;">Trạng thái hóa chất, VTTH &amp; Hộp chống sốc</th><th>Chi tiết hóa chất / vật tư cận mức hoặc thiếu cần bổ sung</th></tr>
+    <tr><td>${d.gb_hc_ok?'☑':'☐'} Hóa chất, VTTH &amp; Hộp chống sốc đầy đủ<br>${!d.gb_hc_ok?'☑':'☐'} Có hóa chất / vật tư thiếu hoặc cận hạn</td><td>${esc(d.gb_hc_note)}</td></tr>
   </table>
-  <div class="sub">3. Các ca bất thường, Giá trị nguy kịch (Read-back &lt; 15 phút) và mẫu từ chối cần chú ý</div>
   <table>
-    <tr><th style="width:40px;">STT</th><th>Mã BN / SID</th><th>Họ và tên người bệnh</th><th>Khoa / Phòng</th><th>Chỉ số nguy kịch / Bất thường</th><th>Giờ báo BS &amp; Hướng xử lý</th></tr>
-    <tr><td style="text-align:center;">01</td><td></td><td></td><td></td><td></td><td></td></tr>
-    <tr><td style="text-align:center;">02</td><td></td><td></td><td></td><td></td><td></td></tr>
-    <tr><td style="text-align:center;">03</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th style="width:36px;">STT</th><th>Mã BN / SID</th><th>Họ và tên người bệnh</th><th>Khoa / Phòng</th><th>Chỉ số nguy kịch / Bất thường</th><th>Giờ báo BS &amp; Hướng xử lý</th></tr>
+    ${parsePipeRows(d.gb_critical, 6)}
   </table>
-  <div class="sub">4. Những công việc tồn đọng cần xử lý tiếp và bàn giao vệ sinh An toàn sinh học Cấp II</div>
-  <div style="font-size:10pt;margin-bottom:6px;">
-    • Mẫu đang chạy dở / Mẫu chuyển gửi PXN tham chiếu (Hòa Hảo / Thiên Ân) chờ kết quả: ${smpNote || '………………………………………………………………'}<br>
-    • Vệ sinh cuối ca: ☐ Đã khử khuẩn mặt bàn làm việc &nbsp;&nbsp; ☐ Đã đóng gói &amp; bàn giao chất thải y tế &nbsp;&nbsp; ☐ Đã khóa an toàn kho hóa chất<br>
-    • Công việc khác bàn giao ca sau tiếp tục theo dõi: ……………………………………………………………………………………………
+  <div style="font-size:9.8pt;margin-bottom:5px;">
+    • Mẫu đang chạy dở / Mẫu chuyển gửi PXN tham chiếu (Hòa Hảo / Thiên Ân): ${esc(d.gb_smp_note || 'Không')}<br>
+    • Vệ sinh cuối ca: ${d.gb_cln_1?'☑':'☐'} Khử khuẩn mặt bàn &nbsp;&nbsp; ${d.gb_cln_2?'☑':'☐'} Đóng gói &amp; bàn giao chất thải y tế &nbsp;&nbsp; ${d.gb_cln_3?'☑':'☐'} Khóa an toàn kho hóa chất
   </div>
   <div class="sec">C. NỘI DUNG BÁO CÁO GIAO BAN KHOA VÀ Ý KIẾN CHỈ ĐẠO</div>
-  <div style="font-size:10pt;margin-bottom:4px;">• Thời gian họp giao ban khoa: …… giờ ……, ngày ${dStr} &nbsp;|&nbsp; Nhân sự có mặt: ……/…… &nbsp;(Vắng: ……………………)</div>
-  <div><b>1. Báo cáo tình hình hoạt động của khoa và triển khai chỉ đạo của Bệnh viện (Giao ban cấp II / ĐD trưởng)</b></div>
-  <div class="box"></div>
-  <div><b>2. Ý kiến đề xuất của nhân viên và ý kiến của Lãnh đạo khoa</b></div>
-  <div class="box"></div>
-  <div><b>3. Kết luận của Trưởng khoa / Chủ trì giao ban</b></div>
-  <div class="box"></div>
-  <div style="font-style:italic;margin:6px 0;">Biên bản bàn giao và giao ban kết thúc vào lúc …… giờ …… cùng ngày, đã thông qua các thành viên thống nhất ký tên.</div>
+  <div style="font-size:9.8pt;margin-bottom:3px;">• Thời gian họp giao ban khoa: ${esc(d.gb_meet_time || '……')}, ngày ${dStr} &nbsp;|&nbsp; Nhân sự có mặt: ${esc(d.gb_present || '……/……')} &nbsp;(Vắng: ${esc(d.gb_absent || 'Không')})</div>
+  <div><b>1. Báo cáo tình hình hoạt động của khoa và triển khai chỉ đạo của Bệnh viện:</b></div>
+  <div class="box">${esc(d.gb_c1)}</div>
+  <div><b>2. Ý kiến đề xuất của nhân viên và ý kiến của Lãnh đạo khoa:</b></div>
+  <div class="box">${esc(d.gb_c2)}</div>
+  <div><b>3. Kết luận của Trưởng khoa / Chủ trì giao ban:</b></div>
+  <div class="box">${esc(d.gb_c3)}</div>
+  <div style="font-style:italic;margin:4px 0;font-size:9.8pt;">Biên bản bàn giao và giao ban kết thúc cùng ngày, đã thông qua các thành viên thống nhất ký tên.</div>
   <table class="sig">
     <tr><th>KTV RA TRỰC BÀN GIAO</th><th>KTV NHẬN TRỰC TIẾP NHẬN</th><th>XÁC NHẬN GIAO BAN KHOA</th></tr>
     <tr>
-      <td><i>(Ký, ghi rõ họ tên)</i><div class="sig-name">${outName}</div></td>
-      <td><i>(Ký, ghi rõ họ tên)</i><div class="sig-name">${inName}</div></td>
+      <td><i>(Ký, ghi rõ họ tên)</i><div class="sig-name">${esc(outName)}</div></td>
+      <td><i>(Ký, ghi rõ họ tên)</i><div class="sig-name">${esc(inName)}</div></td>
       <td><b>KTV Trưởng / Trưởng khoa XN</b><div class="sig-name">CN. Nguyễn Trường Duy / CN. Lê Đình Tú</div></td>
     </tr>
   </table>
