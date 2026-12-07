@@ -86,7 +86,7 @@ function renderWeeklyScheduleGrid(data) {
     'blood': { name: '1. VỊ TRÍ LẤY MÁU NGOẠI TRÚ & NỘI TRÚ (DUY & TÚ KHÔNG LẤY MÁU; CÒN 5 NGƯỜI THÌ BỎ LM3)', color: 'bg-rose-50 text-rose-900 border-rose-200' },
     'machine': { name: '2. VẬN HÀNH PHÒNG MÁY (PM1, PM2), QC ĐẦU NGÀY & KÝ DUYỆT KẾT QUẢ', color: 'bg-blue-50 text-blue-900 border-blue-200' },
     'warehouse': { name: '3. QUẢN LÝ KHO HÓA CHẤT & HỒ SƠ CHẤT LƯỢNG (QĐ 2429/QĐ-BYT & ISO 15189:2022)', color: 'bg-amber-50 text-amber-900 border-amber-200' },
-    'direct': { name: '4. THƯỜNG TRỰC 24/24, RA TRỰC 24H & NGHỈ BÙ TUẦN (KHÔNG TÍNH RA TRỰC LÀ NGHỈ BÙ TUẦN)', color: 'bg-purple-50 text-purple-900 border-purple-200' }
+    'direct': { name: '4. THƯỜNG TRỰC 24/24 (RT) & THEO DÕI NGÀY NGHỈ (O ➔ B) — KHÔNG NGHỈ BÙ T7/CN', color: 'bg-purple-50 text-purple-900 border-purple-200' }
   };
 
   let html = `
@@ -156,9 +156,9 @@ function renderWeeklyScheduleGrid(data) {
       'SIGN': 'Nguyên ngày<br><span class="text-[10px] font-normal text-slate-500">(7h00-16h00)</span>',
       'WAREHOUSE': 'Chiều Thứ 5<br><span class="text-[10px] font-normal text-slate-500">(13h00-16h00)</span>',
       'QUALITY_2429': 'Chiều<br><span class="text-[10px] font-normal text-slate-500">(13h00-17h00)</span>',
-      'ON_DUTY': '24/24h',
-      'OFF_24H': 'Ra trực 24h',
-      'WEEKLY_COMP': 'Nguyên ngày'
+      'ON_DUTY': '24/24h (RT)',
+      'OFF_24H': 'Chấm RT',
+      'WEEKLY_COMP': 'Chấm O<br><span class="text-[10px] font-normal text-purple-600">(Tuần sau ➔ B)</span>'
     };
 
     const shifts = (pos.category === 'direct') ? ['truc'] : ['sang'];

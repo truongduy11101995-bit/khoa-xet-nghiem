@@ -211,6 +211,7 @@ def _init_postgres_db():
     _sync_schedule_template_20261127(cursor)
     _sync_schedule_template_20261203(cursor)
     _sync_lm2_20261207(cursor)
+    _sync_attendance_rules_20261207(cursor)
     _sync_schedule_template_20261203(cursor)
 
     conn.commit()
@@ -390,6 +391,7 @@ def _init_sqlite_db():
     _sync_schedule_template_20261127(cursor)
     _sync_schedule_template_20261203(cursor)
     _sync_lm2_20261207(cursor)
+    _sync_attendance_rules_20261207(cursor)
     _sync_schedule_template_20261203(cursor)
     _sync_schedule_template_20261127(cursor)
 
@@ -852,6 +854,24 @@ def _sync_lm2_20261207(cursor):
         """)
     except Exception as e:
         print("Sync LM2 20261207 warning:", e)
+
+def _sync_attendance_rules_20261207(cursor):
+    """Update direct/off position labels to new hospital attendance codes (RT, O -> B)."""
+    try:
+        cursor.execute("SELECT version FROM qaqc_store WHERE store_key = 'attendance_rules_20261207'")
+        row = cursor.fetchone()
+        if row and (dict(row).get("version") if hasattr(row, "keys") else row[0]) == "20261207_v1":
+            return
+        cursor.execute("UPDATE positions SET name = 'Thường trực cấp cứu 24h (RT)', description = 'Chấm công RT cho phiên trực 24h; T7/CN tính công bình thường' WHERE code = 'ON_DUTY'")
+        cursor.execute("UPDATE positions SET name = 'Ra trực 24h – Chấm RT', description = 'Chấm RT cho phiên trực 24h' WHERE code = 'OFF_24H'")
+        cursor.execute("UPDATE positions SET name = 'Ngày nghỉ trong tuần (O ➔ B)', description = 'Trong tuần chấm O, tuần sau chốt sổ chuyển B; không tính bù T7/CN, không nghỉ 2 ngày liên tiếp' WHERE code = 'WEEKLY_COMP'")
+        cursor.execute("""
+            INSERT INTO qaqc_store (store_key, data_json, version, updated_by)
+            VALUES ('attendance_rules_20261207', '{"codes": ["RT", "O->B"]}', '20261207_v1', 'system')
+            ON CONFLICT(store_key) DO UPDATE SET version = excluded.version, updated_at = CURRENT_TIMESTAMP
+        """)
+    except Exception as e:
+        print("Sync attendance rules 20261207 warning:", e)
 
 def _seed_users(cursor):
     """Seed the 4 personnel of the department."""

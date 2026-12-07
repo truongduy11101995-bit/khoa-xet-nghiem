@@ -256,6 +256,25 @@ def create_leave_request(
     conn = get_db()
     cursor = conn.cursor()
 
+    # Check 6-day advance notice rule for non-admins
+    leave_dt = datetime.datetime.strptime(req.leave_date, "%Y-%m-%d").date()
+    days_ahead = (leave_dt - datetime.date.today()).days
+    if days_ahead < 6 and user.get("role") not in ("truong_khoa", "ktv_truong"):
+        conn.close()
+        raise HTTPException(
+            status_code=400,
+            detail=f"Theo quy định chấm công mới, nhân sự xin nghỉ phải báo trước tối thiểu 6 ngày (chốt đăng ký sáng Thứ 3). Ngày {req.leave_date} chỉ còn {days_ahead} ngày — vui lòng báo trực tiếp KTV Trưởng / Trưởng khoa nếu đột xuất."
+        )
+
+    # Check consecutive days (prev or next day leave for same user)
+    prev_dt = (leave_dt - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+    next_dt = (leave_dt + datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+    cursor.execute("""
+        SELECT leave_date FROM leave_requests
+        WHERE user_id = ? AND leave_date IN (?, ?) AND status != 'rejected'
+    """, (actual_user_id, prev_dt, next_dt))
+    consecutive_rows = cursor.fetchall()
+
     # Check remaining annual leave if applying for 'phep_nam' (12 days quota per year)
     req_year = int(req.leave_date.split("-")[0])
     if req.leave_type == "phep_nam":
@@ -318,12 +337,16 @@ def create_leave_request(
     conn.commit()
     conn.close()
 
-    warning_alert = None
+    alerts = []
     if existing_count >= 1:
-        warning_alert = (
-            f"Lưu ý: Ngày {req.leave_date} hiện đã có tổng cộng {existing_count + 1} nhân viên đăng ký nghỉ. "
-            f"Hệ thống đã kích hoạt Cảnh báo cân đối nhân lực cho Trưởng khoa / KTV Trưởng."
+        alerts.append(
+            f"Ngày {req.leave_date} hiện đã có tổng cộng {existing_count + 1} nhân viên đăng ký nghỉ (Cảnh báo cân đối nhân lực)."
         )
+    if consecutive_rows:
+        alerts.append(
+            "Phát hiện nghỉ 2 ngày liên tiếp — Theo quy định mới, khoa không tự xếp nghỉ 2 ngày liền nhau; trường hợp bắt buộc phải có báo cáo/tờ trình nộp lên trên duyệt."
+        )
+    warning_alert = " | ".join(alerts) if alerts else None
 
     return {
         "success": True,
