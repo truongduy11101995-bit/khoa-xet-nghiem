@@ -210,6 +210,7 @@ def _init_postgres_db():
     _sync_staff_list_20261127(cursor)
     _sync_schedule_template_20261127(cursor)
     _sync_schedule_template_20261203(cursor)
+    _sync_lm2_20261207(cursor)
     _sync_schedule_template_20261203(cursor)
 
     conn.commit()
@@ -388,6 +389,7 @@ def _init_sqlite_db():
     _sync_staff_list_20261127(cursor)
     _sync_schedule_template_20261127(cursor)
     _sync_schedule_template_20261203(cursor)
+    _sync_lm2_20261207(cursor)
     _sync_schedule_template_20261203(cursor)
     _sync_schedule_template_20261127(cursor)
 
@@ -694,7 +696,7 @@ def _sync_schedule_template_20261203(cursor):
 
         new_positions = [
             ("LM1", "LM1 – Lấy máu Thường (Vị trí 1)", "blood", "(Lấy máu nguyên ngày; chiều gửi đồ hấp)", 1),
-            ("LM2", "LM2 – Lấy máu Thường (Vị trí 2)", "blood", "(Lấy máu sáng, có KQ thì trả KQ; chiều lên PM học việc)", 2),
+            ("LM2", "LM2 – Lấy máu Thường (Vị trí 2)", "blood", "(Sáng 6h00 đi lấy máu sớm, có KQ thì trả KQ; chiều về sớm)", 2),
             ("LM3", "LM3 – Lấy máu Phụ (Vị trí 3)", "blood", "(Lấy máu phụ, TN mẫu NT/Máu gửi lên PM; chiều lên PM học việc)", 3),
             ("QC_6AM", "Chạy QC đầu ngày (6h00)", "machine", "(Tua trực đêm 24/24 chạy QC luôn trước khi ra trực)", 10),
             ("PM1", "PM1 – Phòng máy 1", "machine", "(Theo dõi QC đạt không, nhập máy, giải quyết lỗi QC & chạy máy chính)", 11),
@@ -833,6 +835,23 @@ def _sync_schedule_template_20261203(cursor):
         """)
     except Exception as e:
         print("Sync schedule template 20261203 warning:", e)
+
+def _sync_lm2_20261207(cursor):
+    """Update LM2 to Sáng 6h00 - Chiều về sớm."""
+    try:
+        cursor.execute("SELECT version FROM qaqc_store WHERE store_key = 'lm2_sync_20261207'")
+        row = cursor.fetchone()
+        if row and (dict(row).get("version") if hasattr(row, "keys") else row[0]) == "20261207_v1":
+            return
+        cursor.execute("UPDATE positions SET description = '(Sáng 6h00 đi lấy máu sớm, có KQ thì trả KQ; chiều về sớm)' WHERE code = 'LM2'")
+        cursor.execute("UPDATE schedules SET note = 'Sáng 6h00 - Chiều về sớm' WHERE position_id IN (SELECT id FROM positions WHERE code = 'LM2') AND note = 'Chiều lên PM học việc'")
+        cursor.execute("""
+            INSERT INTO qaqc_store (store_key, data_json, version, updated_by)
+            VALUES ('lm2_sync_20261207', '{"lm2": "6h00-ve-som"}', '20261207_v1', 'system')
+            ON CONFLICT(store_key) DO UPDATE SET version = excluded.version, updated_at = CURRENT_TIMESTAMP
+        """)
+    except Exception as e:
+        print("Sync LM2 20261207 warning:", e)
 
 def _seed_users(cursor):
     """Seed the 4 personnel of the department."""

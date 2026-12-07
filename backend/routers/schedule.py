@@ -356,7 +356,7 @@ def export_schedule_excel(
 
     shift_label_map = {
         "LM1": "Nguyên ngày\n(7h00 - 16h00)",
-        "LM2": "Sáng (7h-12h)\nChiều lên PM",
+        "LM2": "Sáng (6h00 - 12h00)\nChiều về sớm",
         "LM3": "Sáng (7h-12h)\n(Bỏ khi 5 người)",
         "QC_6AM": "Đầu ngày\n(6h00 - 7h00)",
         "PM1": "Nguyên ngày\n(7h00 - 16h00)",

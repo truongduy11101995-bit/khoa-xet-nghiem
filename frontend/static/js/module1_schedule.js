@@ -148,7 +148,7 @@ function renderWeeklyScheduleGrid(data) {
 
     const shiftLabelMap = {
       'LM1': 'Nguyên ngày<br><span class="text-[10px] font-normal text-slate-500">(7h00-16h00)</span>',
-      'LM2': 'Sáng (7h-12h)<br><span class="text-[10px] font-normal text-slate-500">Chiều lên PM</span>',
+      'LM2': 'Sáng (6h-12h)<br><span class="text-[10px] font-normal text-slate-500">Chiều về sớm</span>',
       'LM3': 'Sáng (7h-12h)<br><span class="text-[10px] font-normal text-slate-500">(Bỏ khi 5 người)</span>',
       'QC_6AM': 'Đầu ngày<br><span class="text-[10px] font-normal text-slate-500">(6h00-7h00)</span>',
       'PM1': 'Nguyên ngày<br><span class="text-[10px] font-normal text-slate-500">(7h00-16h00)</span>',
