@@ -86,7 +86,7 @@ function renderWeeklyScheduleGrid(data) {
     'blood': { name: '1. VỊ TRÍ LẤY MÁU NGOẠI TRÚ & NỘI TRÚ (DUY & TÚ KHÔNG LẤY MÁU; CÒN 5 NGƯỜI THÌ BỎ LM3)', color: 'bg-rose-50 text-rose-900 border-rose-200' },
     'machine': { name: '2. VẬN HÀNH PHÒNG MÁY (PM1, PM2), QC ĐẦU NGÀY & KÝ DUYỆT KẾT QUẢ', color: 'bg-blue-50 text-blue-900 border-blue-200' },
     'warehouse': { name: '3. QUẢN LÝ KHO HÓA CHẤT & HỒ SƠ CHẤT LƯỢNG (QĐ 2429/QĐ-BYT & ISO 15189:2022)', color: 'bg-amber-50 text-amber-900 border-amber-200' },
-    'direct': { name: '4. THƯỜNG TRỰC 24/24 (RT) & THEO DÕI NGÀY NGHỈ (O ➔ B) — KHÔNG NGHỈ BÙ T7/CN', color: 'bg-purple-50 text-purple-900 border-purple-200' }
+    'direct': { name: '4. THƯỜNG TRỰC 24/24 (RT), NGHỈ BÙ TUẦN TRƯỚC (B) & NGHỈ KHÔNG LƯƠNG (KL)', color: 'bg-purple-50 text-purple-900 border-purple-200' }
   };
 
   let html = `
@@ -158,7 +158,7 @@ function renderWeeklyScheduleGrid(data) {
       'QUALITY_2429': 'Chiều<br><span class="text-[10px] font-normal text-slate-500">(13h00-17h00)</span>',
       'ON_DUTY': '24/24h (RT)',
       'OFF_24H': 'Chấm RT',
-      'WEEKLY_COMP': 'Chấm O<br><span class="text-[10px] font-normal text-purple-600">(Tuần sau ➔ B)</span>'
+      'WEEKLY_COMP': 'Chấm B / KL'
     };
 
     const shifts = (pos.category === 'direct') ? ['truc'] : ['sang'];

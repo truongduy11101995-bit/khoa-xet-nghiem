@@ -351,7 +351,7 @@ def export_schedule_excel(
         "blood": "1. VỊ TRÍ LẤY MÁU NGOẠI TRÚ & NỘI TRÚ (DUY & TÚ KHÔNG LẤY MÁU; CÒN 5 NGƯỜI THÌ BỎ LM3)",
         "machine": "2. VẬN HÀNH PHÒNG MÁY (PM1, PM2), QC ĐẦU NGÀY & KÝ DUYỆT KẾT QUẢ",
         "warehouse": "3. QUẢN LÝ KHO HÓA CHẤT & HỒ SƠ CHẤT LƯỢNG (QĐ 2429/QĐ-BYT & ISO 15189:2022)",
-        "direct": "4. THƯỜNG TRỰC 24/24 (RT) & THEO DÕI NGÀY NGHỈ (O ➔ B) — KHÔNG NGHỈ BÙ T7/CN"
+        "direct": "4. THƯỜNG TRỰC 24/24 (RT), NGHỈ BÙ TUẦN TRƯỚC (B) & NGHỈ KHÔNG LƯƠNG (KL)"
     }
 
     shift_label_map = {
@@ -366,7 +366,7 @@ def export_schedule_excel(
         "QUALITY_2429": "Chiều\n(13h00 - 17h00)",
         "ON_DUTY": "24/24h (RT)",
         "OFF_24H": "Chấm RT",
-        "WEEKLY_COMP": "Chấm O (➔ B)",
+        "WEEKLY_COMP": "Chấm B / KL",
     }
 
     current_cat = None

@@ -212,6 +212,7 @@ def _init_postgres_db():
     _sync_schedule_template_20261203(cursor)
     _sync_lm2_20261207(cursor)
     _sync_attendance_rules_20261207(cursor)
+    _sync_schedule_20261207_final(cursor)
     _sync_schedule_template_20261203(cursor)
 
     conn.commit()
@@ -392,6 +393,7 @@ def _init_sqlite_db():
     _sync_schedule_template_20261203(cursor)
     _sync_lm2_20261207(cursor)
     _sync_attendance_rules_20261207(cursor)
+    _sync_schedule_20261207_final(cursor)
     _sync_schedule_template_20261203(cursor)
     _sync_schedule_template_20261127(cursor)
 
@@ -872,6 +874,124 @@ def _sync_attendance_rules_20261207(cursor):
         """)
     except Exception as e:
         print("Sync attendance rules 20261207 warning:", e)
+
+def _sync_schedule_20261207_final(cursor):
+    """Sync revised Dec 12-20 2026 schedule (including B & KL tracking)."""
+    try:
+        cursor.execute("SELECT version FROM qaqc_store WHERE store_key = 'schedule_sync_20261207_final'")
+        row = cursor.fetchone()
+        if row and (dict(row).get("version") if hasattr(row, "keys") else row[0]) == "20261207_final_v1":
+            return
+
+        cursor.execute("UPDATE positions SET name = 'Ngày nghỉ bù tuần trước (B) / Nghỉ KL', description = 'Chấm B / KL (Theo dõi O/B chuyển tuần sau)' WHERE code = 'WEEKLY_COMP'")
+        cursor.execute("DELETE FROM schedules WHERE work_date >= '2026-12-12' AND work_date <= '2026-12-20'")
+
+        cursor.execute("SELECT id, code FROM positions")
+        pos_map = { (dict(r) if hasattr(r, "keys") else {"code": r[1]})["code"]: (dict(r) if hasattr(r, "keys") else {"id": r[0]})["id"] for r in cursor.fetchall() }
+        cursor.execute("SELECT id, username FROM users")
+        user_map = { (dict(r) if hasattr(r, "keys") else {"username": r[1]})["username"]: (dict(r) if hasattr(r, "keys") else {"id": r[0]})["id"] for r in cursor.fetchall() }
+
+        tu, duy, dai, tien, nhu, thu, loan = "le_dinh_tu", "nguyen_truong_duy", "le_phat_dai", "tong_mong_tien", "phan_ngoc_nhu", "truong_huynh_anh_thu", "ly_thi_my_loan"
+
+        entries = [
+            # LM1
+            ("2026-12-12", "sang", "LM1", tien, ""), ("2026-12-13", "sang", "LM1", thu, ""),
+            ("2026-12-14", "sang", "LM1", thu, ""), ("2026-12-15", "sang", "LM1", tien, ""),
+            ("2026-12-16", "sang", "LM1", loan, ""), ("2026-12-17", "sang", "LM1", tien, ""),
+            ("2026-12-18", "sang", "LM1", tien, ""), ("2026-12-19", "sang", "LM1", dai, ""), ("2026-12-20", "sang", "LM1", loan, ""),
+            # LM2
+            ("2026-12-12", "sang", "LM2", loan, "Sáng 6h00 - Chiều về sớm"), ("2026-12-13", "sang", "LM2", loan, "Sáng 6h00 - Chiều về sớm"),
+            ("2026-12-14", "sang", "LM2", tien, "Sáng 6h00 - Chiều về sớm"), ("2026-12-15", "sang", "LM2", thu, "Sáng 6h00 - Chiều về sớm"),
+            ("2026-12-16", "sang", "LM2", tien, "Sáng 6h00 - Chiều về sớm"), ("2026-12-17", "sang", "LM2", dai, "Chiều làm Kho 13h-16h"),
+            ("2026-12-18", "sang", "LM2", dai, "Sáng 6h00 - Chiều về sớm"), ("2026-12-19", "sang", "LM2", thu, "Sáng 6h00 - Chiều về sớm"),
+            ("2026-12-20", "sang", "LM2", tien, "Sáng 6h00 - Chiều về sớm"),
+            # LM3
+            ("2026-12-12", "sang", "LM3", thu, "Sáng 7h-12h; mở cửa 7 người"),
+            ("2026-12-13", "sang", "LM3", tien, "Sáng 7h-12h; quân số 6 người"),
+            # QC_6AM
+            ("2026-12-12", "sang", "QC_6AM", dai, "Đi sớm 6h00 khởi động máy & QC khai trương"),
+            ("2026-12-13", "sang", "QC_6AM", tu, "Tua trực T7 12/12 chạy QC đầu ngày"),
+            ("2026-12-14", "sang", "QC_6AM", duy, "Tua trực CN 13/12 chạy QC đầu ngày"),
+            ("2026-12-15", "sang", "QC_6AM", nhu, "Tua trực T2 14/12 chạy QC đầu ngày"),
+            ("2026-12-16", "sang", "QC_6AM", duy, "Tua trực T3 15/12 chạy QC đầu ngày"),
+            ("2026-12-17", "sang", "QC_6AM", nhu, "Tua trực T4 16/12 chạy QC đầu ngày"),
+            ("2026-12-18", "sang", "QC_6AM", duy, "Tua trực T5 17/12 chạy QC đầu ngày"),
+            ("2026-12-19", "sang", "QC_6AM", tu, "Tua trực T6 18/12 chạy QC đầu ngày"),
+            ("2026-12-20", "sang", "QC_6AM", nhu, "Tua trực T7 19/12 chạy QC đầu ngày"),
+            # PM1
+            ("2026-12-12", "sang", "PM1", dai, "Đi sớm 6h00 – PM1"), ("2026-12-13", "sang", "PM1", nhu, ""),
+            ("2026-12-14", "sang", "PM1", nhu, ""), ("2026-12-15", "sang", "PM1", loan, ""),
+            ("2026-12-16", "sang", "PM1", nhu, ""), ("2026-12-17", "sang", "PM1", loan, ""),
+            ("2026-12-18", "sang", "PM1", loan, ""), ("2026-12-19", "sang", "PM1", nhu, ""), ("2026-12-20", "sang", "PM1", dai, ""),
+            # PM2
+            ("2026-12-12", "sang", "PM2", nhu, ""), ("2026-12-13", "sang", "PM2", dai, ""),
+            ("2026-12-14", "sang", "PM2", dai, ""), ("2026-12-15", "sang", "PM2", tu, ""),
+            ("2026-12-16", "sang", "PM2", tu, "Kiêm PM2 & Ký tên – 4 người"), ("2026-12-17", "sang", "PM2", thu, ""),
+            ("2026-12-18", "sang", "PM2", thu, ""), ("2026-12-19", "sang", "PM2", loan, ""), ("2026-12-20", "sang", "PM2", thu, ""),
+            # SIGN
+            ("2026-12-12", "sang", "SIGN", tu, ""),
+            ("2026-12-13", "sang", "SIGN", duy, "Sáng ký tên; Chiều hồ sơ 2429; Trực 24h"),
+            ("2026-12-14", "sang", "SIGN", tu, ""),
+            ("2026-12-15", "sang", "SIGN", duy, "Chiều: Loan hỗ trợ KQ; Thư học việc"),
+            ("2026-12-16", "sang", "SIGN", tu, "Kiêm PM2 & Ký duyệt KQ"),
+            ("2026-12-17", "sang", "SIGN", duy, "Chiều: Loan hỗ trợ KQ; Đại làm Kho"),
+            ("2026-12-18", "sang", "SIGN", tu, ""),
+            ("2026-12-19", "sang", "SIGN", duy, "Ký tên / giao ban T7; Như hỗ trợ ký tên"),
+            ("2026-12-20", "sang", "SIGN", tu, ""),
+            # WAREHOUSE
+            ("2026-12-17", "sang", "WAREHOUSE", dai, "Kiểm kê, dự trù | Duy kiểm tra, trình Tú duyệt sáng T6"),
+            # QUALITY_2429
+            ("2026-12-12", "sang", "QUALITY_2429", duy, "Hỗ trợ vận hành khai trương & hồ sơ 2429"),
+            ("2026-12-13", "sang", "QUALITY_2429", duy, "Sáng ký tên; Chiều làm hồ sơ 2429"),
+            ("2026-12-14", "sang", "QUALITY_2429", None, "(Ra trực đêm CN 13/12)"),
+            ("2026-12-15", "sang", "QUALITY_2429", duy, "Sáng ký tên; Chiều làm hồ sơ 2429"),
+            ("2026-12-16", "sang", "QUALITY_2429", None, "(Ra trực đêm T3 15/12)"),
+            ("2026-12-17", "sang", "QUALITY_2429", duy, "Sáng ký tên; Chiều làm hồ sơ 2429"),
+            ("2026-12-18", "sang", "QUALITY_2429", None, "(Ra trực đêm T5 17/12)"),
+            ("2026-12-19", "sang", "QUALITY_2429", duy, "Sáng ký tên/giao ban; Chiều làm hồ sơ 2429"),
+            ("2026-12-20", "sang", "QUALITY_2429", None, "(Nghỉ bù B tuần trước)"),
+            # ON_DUTY
+            ("2026-12-12", "truc", "ON_DUTY", tu, ""), ("2026-12-13", "truc", "ON_DUTY", duy, ""),
+            ("2026-12-14", "truc", "ON_DUTY", nhu, ""), ("2026-12-15", "truc", "ON_DUTY", duy, ""),
+            ("2026-12-16", "truc", "ON_DUTY", nhu, ""), ("2026-12-17", "truc", "ON_DUTY", duy, ""),
+            ("2026-12-18", "truc", "ON_DUTY", tu, ""), ("2026-12-19", "truc", "ON_DUTY", nhu, ""), ("2026-12-20", "truc", "ON_DUTY", tu, ""),
+            # OFF_24H
+            ("2026-12-12", "truc", "OFF_24H", None, "(Ngày đầu mở cửa)"),
+            ("2026-12-13", "truc", "OFF_24H", tu, ""), ("2026-12-14", "truc", "OFF_24H", duy, ""),
+            ("2026-12-15", "truc", "OFF_24H", nhu, ""), ("2026-12-16", "truc", "OFF_24H", duy, ""),
+            ("2026-12-17", "truc", "OFF_24H", nhu, ""), ("2026-12-18", "truc", "OFF_24H", duy, ""),
+            ("2026-12-19", "truc", "OFF_24H", tu, ""), ("2026-12-20", "truc", "OFF_24H", nhu, ""),
+            # WEEKLY_COMP (B / KL)
+            ("2026-12-12", "truc", "WEEKLY_COMP", None, "(7/7 nhân sự đi làm)"),
+            ("2026-12-13", "truc", "WEEKLY_COMP", None, "(6 làm – 1 RT)"),
+            ("2026-12-14", "truc", "WEEKLY_COMP", loan, "Chấm B"),
+            ("2026-12-15", "truc", "WEEKLY_COMP", dai, "Chấm B"),
+            ("2026-12-16", "truc", "WEEKLY_COMP", thu, "CN. Lê Phát Đại (Nghỉ KL) | Trương Huỳnh Anh Thư (Chấm B)"),
+            ("2026-12-17", "truc", "WEEKLY_COMP", tu, "Chấm B"),
+            ("2026-12-18", "truc", "WEEKLY_COMP", nhu, "Chấm B"),
+            ("2026-12-19", "truc", "WEEKLY_COMP", tien, "Chấm B"),
+            ("2026-12-20", "truc", "WEEKLY_COMP", duy, "Chấm B"),
+        ]
+
+        rows_to_insert = []
+        for d_str, sh, pcode, uname, note_txt in entries:
+            if pcode not in pos_map:
+                continue
+            uid = user_map.get(uname) if uname else None
+            rows_to_insert.append((d_str, sh, pos_map[pcode], uid, note_txt))
+
+        cursor.executemany("""
+            INSERT INTO schedules (work_date, shift, position_id, user_id, note)
+            VALUES (?, ?, ?, ?, ?)
+        """, rows_to_insert)
+
+        cursor.execute("""
+            INSERT INTO qaqc_store (store_key, data_json, version, updated_by)
+            VALUES ('schedule_sync_20261207_final', '{"days": 9}', '20261207_final_v1', 'system')
+            ON CONFLICT(store_key) DO UPDATE SET version = excluded.version, updated_at = CURRENT_TIMESTAMP
+        """)
+    except Exception as e:
+        print("Sync schedule 20261207 final warning:", e)
 
 def _seed_users(cursor):
     """Seed the 4 personnel of the department."""
