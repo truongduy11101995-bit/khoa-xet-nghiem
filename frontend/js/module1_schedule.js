@@ -523,9 +523,9 @@ window.openGiaoBanModal = function() {
   const inEl = document.getElementById('ho-incoming-user');
   const outName = outEl && outEl.selectedIndex > 0 ? outEl.options[outEl.selectedIndex].text : '';
   const inName = inEl && inEl.selectedIndex > 0 ? inEl.options[inEl.selectedIndex].text : '';
-  const eqNote = document.getElementById('ho-equipment')?.value?.trim() || '';
-  const smpNote = document.getElementById('ho-samples')?.value?.trim() || '';
-  const extraNote = document.getElementById('ho-notes')?.value?.trim() || '';
+  const eqNote = '';
+  const smpNote = '';
+  const extraNote = '';
 
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('giaoBanDraft_' + dateVal) || '{}'); } catch (e) {}
@@ -634,7 +634,7 @@ window.openGiaoBanModal = function() {
               <label class="flex items-center gap-2 font-semibold"><input type="checkbox" id="gb-eq-ok" ${chk('gb_eq_ok', true)}> Các máy XN đầy đủ, hoạt động tốt</label>
               <label class="flex items-center gap-2 font-semibold"><input type="checkbox" id="gb-lis-ok" ${chk('gb_lis_ok', true)}> Thiết bị hỗ trợ &amp; LIS LeoHospital V2.0 ổn định</label>
               <label class="flex items-center gap-2 font-semibold"><input type="checkbox" id="gb-temp-ok" ${chk('gb_temp_ok', true)}> Nhiệt độ chuỗi lạnh đạt giới hạn cho phép</label>
-              <input id="gb-eq-note" value="${v('gb_eq_note', eqNote)}" placeholder="Ghi chú lỗi máy / xử lý..." class="w-full p-1.5 border rounded bg-white">
+              <input id="gb-eq-note" autocomplete="off" value="${v('gb_eq_note', eqNote)}" placeholder="Ghi chú lỗi máy / xử lý (để trống nếu bình thường)..." class="w-full p-1.5 border rounded bg-white">
             </div>
             <div class="p-2.5 border rounded-xl bg-slate-50 space-y-1.5">
               <div class="grid grid-cols-2 gap-2">
@@ -649,7 +649,7 @@ window.openGiaoBanModal = function() {
             <div>
               <label class="font-bold block mb-1">Hóa chất, VTTH &amp; Hộp chống sốc:</label>
               <label class="inline-flex items-center gap-1.5 mr-3"><input type="checkbox" id="gb-hc-ok" ${chk('gb_hc_ok', true)}> Đầy đủ</label>
-              <input id="gb-hc-note" value="${v('gb_hc_note', extraNote)}" placeholder="Tên hóa chất / số lô / SL cần bổ sung (nếu thiếu)..." class="w-full p-1.5 border rounded mt-1">
+              <input id="gb-hc-note" autocomplete="off" value="${v('gb_hc_note', extraNote)}" placeholder="Tên hóa chất / số lô / SL cần bổ sung (nếu thiếu)..." class="w-full p-1.5 border rounded mt-1">
             </div>
             <div>
               <label class="font-bold block mb-1">Mẫu đang chạy dở / Gửi Hòa Hảo - Thiên Ân:</label>
