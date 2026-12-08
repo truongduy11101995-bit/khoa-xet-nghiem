@@ -214,6 +214,7 @@ def _init_postgres_db():
     _sync_attendance_rules_20261207(cursor)
     _sync_schedule_20261207_final(cursor)
     _sync_schedule_20261207_3weeks(cursor)
+    _sync_schedule_20261208_v2(cursor)
     _seed_employee_files_from_disk(cursor)
     _sync_schedule_template_20261203(cursor)
 
@@ -397,6 +398,7 @@ def _init_sqlite_db():
     _sync_attendance_rules_20261207(cursor)
     _sync_schedule_20261207_final(cursor)
     _sync_schedule_20261207_3weeks(cursor)
+    _sync_schedule_20261208_v2(cursor)
     _seed_employee_files_from_disk(cursor)
     _sync_schedule_template_20261203(cursor)
     _sync_schedule_template_20261127(cursor)
@@ -1133,6 +1135,65 @@ def _sync_schedule_20261207_3weeks(cursor):
         """)
     except Exception as e:
         print("Sync schedule 20261207 3weeks warning:", e)
+
+def _sync_schedule_20261208_v2(cursor):
+    """Restore Thursday WAREHOUSE row and apply Dec 19-20 swap (Duy B on T7 19/12, Tien B on CN 20/12)."""
+    try:
+        cursor.execute("SELECT version FROM qaqc_store WHERE store_key = 'schedule_sync_20261208_v2'")
+        row = cursor.fetchone()
+        if row and (dict(row).get("version") if hasattr(row, "keys") else row[0]) == "20261208_v2":
+            return
+
+        cursor.execute("SELECT id FROM positions WHERE code = 'WAREHOUSE'")
+        if not cursor.fetchone():
+            cursor.execute("""
+                INSERT INTO positions (code, name, category, description, sort_order)
+                VALUES ('WAREHOUSE', 'Kho Hóa chất & Vật tư tiêu hao', 'warehouse', 'Chiều Thứ 5 (13h00 - 16h00)', 20)
+            """)
+
+        cursor.execute("SELECT id, code FROM positions")
+        pos_map = { (dict(r) if hasattr(r, "keys") else {"code": r[1]})["code"]: (dict(r) if hasattr(r, "keys") else {"id": r[0]})["id"] for r in cursor.fetchall() }
+        cursor.execute("SELECT id, username FROM users")
+        user_map = { (dict(r) if hasattr(r, "keys") else {"username": r[1]})["username"]: (dict(r) if hasattr(r, "keys") else {"id": r[0]})["id"] for r in cursor.fetchall() }
+
+        tu, duy, dai, tien, thu = "le_dinh_tu", "nguyen_truong_duy", "le_phat_dai", "tong_mong_tien", "truong_huynh_anh_thu"
+
+        updates = [
+            # Restore Thursday WAREHOUSE entries
+            ("2026-12-17", "sang", "WAREHOUSE", dai, "Kiểm kê, dự trù | Duy kiểm tra, trình Tú duyệt sáng T6"),
+            ("2026-12-24", "sang", "WAREHOUSE", dai, "Kiểm kê, dự trù | Duy kiểm tra, trình Tú duyệt T6"),
+            ("2026-12-31", "sang", "WAREHOUSE", dai, "Kiểm kê chốt tháng 12 | CN. Lê Đình Tú duyệt kho"),
+            # Dec 12 SIGN note
+            ("2026-12-12", "sang", "SIGN", tu, "CN. Lê Đình Tú & CN. Nguyễn Trường Duy (Đồng điều phối khai trương; Tú trực 24h)"),
+            # Dec 19 (T7) swap: Duy nghỉ B, Tiền ký tên
+            ("2026-12-19", "sang", "SIGN", tien, ""),
+            ("2026-12-19", "sang", "QUALITY_2429", None, "(Nghỉ bù B tuần trước)"),
+            ("2026-12-19", "truc", "WEEKLY_COMP", duy, "Chấm B"),
+            # Dec 20 (CN) swap: Tiền nghỉ B, Thư LM2, Duy PM2 & 2429
+            ("2026-12-20", "sang", "LM2", thu, "Sáng 6h00 - Chiều về sớm"),
+            ("2026-12-20", "sang", "PM2", duy, ""),
+            ("2026-12-20", "sang", "QUALITY_2429", duy, "Sáng PM2; Chiều làm hồ sơ 2429"),
+            ("2026-12-20", "truc", "WEEKLY_COMP", tien, "Chấm B"),
+        ]
+
+        for d_str, sh, pcode, uname, note_txt in updates:
+            if pcode not in pos_map:
+                continue
+            pid = pos_map[pcode]
+            uid = user_map.get(uname) if uname else None
+            cursor.execute("DELETE FROM schedules WHERE work_date = ? AND shift = ? AND position_id = ?", (d_str, sh, pid))
+            cursor.execute("""
+                INSERT INTO schedules (work_date, shift, position_id, user_id, note)
+                VALUES (?, ?, ?, ?, ?)
+            """, (d_str, sh, pid, uid, note_txt))
+
+        cursor.execute("""
+            INSERT INTO qaqc_store (store_key, data_json, version, updated_by)
+            VALUES ('schedule_sync_20261208_v2', '{"updated": 11}', '20261208_v2', 'system')
+            ON CONFLICT(store_key) DO UPDATE SET version = excluded.version, updated_at = CURRENT_TIMESTAMP
+        """)
+    except Exception as e:
+        print("Sync schedule 20261208 v2 warning:", e)
 
 def _seed_users(cursor):
     """Seed the 4 personnel of the department."""
