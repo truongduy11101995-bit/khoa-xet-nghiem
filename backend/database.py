@@ -214,6 +214,7 @@ def _init_postgres_db():
     _sync_attendance_rules_20261207(cursor)
     _sync_schedule_20261207_final(cursor)
     _sync_schedule_20261207_3weeks(cursor)
+    _seed_employee_files_from_disk(cursor)
     _sync_schedule_template_20261203(cursor)
 
     conn.commit()
@@ -396,6 +397,7 @@ def _init_sqlite_db():
     _sync_attendance_rules_20261207(cursor)
     _sync_schedule_20261207_final(cursor)
     _sync_schedule_20261207_3weeks(cursor)
+    _seed_employee_files_from_disk(cursor)
     _sync_schedule_template_20261203(cursor)
     _sync_schedule_template_20261127(cursor)
 
@@ -1315,25 +1317,46 @@ def _seed_documents_from_disk(cursor):
         pass
 
 def _seed_employee_files_from_disk(cursor):
-    """Scan disk and link existing CVs/job descriptions if on local drive."""
+    """Scan HO_SO_DIR and sync personal staff profile files into employee_files."""
     try:
         cursor.execute("SELECT id, folder_name FROM users")
         users = cursor.fetchall()
         for u in users:
-            u_id = u["id"]
-            folder_name = u["folder_name"]
+            ud = dict(u) if hasattr(u, "keys") else {"id": u[0], "folder_name": u[1]}
+            u_id = ud["id"]
+            folder_name = ud["folder_name"]
             u_dir = HO_SO_DIR / folder_name
-            if u_dir.exists():
-                for f in u_dir.iterdir():
-                    if f.is_file():
-                        cursor.execute("""
-                        SELECT id FROM employee_files WHERE user_id = ? AND file_name = ?
-                        """, (u_id, f.name))
-                        if not cursor.fetchone():
-                            cursor.execute("""
-                            INSERT INTO employee_files (
-                                user_id, doc_type, title, file_name, file_path, file_size
-                            ) VALUES (?, 'mo_ta_cv', ?, ?, ?, ?)
-                            """, (u_id, f"Bản mô tả công việc nhân viên ({f.name})", f.name, str(f), f.stat().st_size))
-    except Exception:
-        pass
+            if not u_dir.exists():
+                continue
+            for f in sorted(u_dir.iterdir()):
+                if not f.is_file() or f.name.startswith("~$"):
+                    continue
+                fname_low = f.name.lower()
+                if "mo_ta_cong_viec" in fname_low:
+                    doc_type, title = "mo_ta_cv", f"Bản mô tả công việc ({f.name})"
+                elif "ly_lich_ca_nhan" in fname_low:
+                    doc_type, title = "so_yeu_ly_lich", f"Lý lịch cá nhân ({f.name})"
+                elif "ho_so_ly_lich" in fname_low:
+                    doc_type, title = "so_yeu_ly_lich", f"Hồ sơ lý lịch gốc ({f.name})"
+                else:
+                    doc_type, title = "khac", f"Hồ sơ đính kèm ({f.name})"
+
+                cursor.execute(
+                    "SELECT id FROM employee_files WHERE user_id = ? AND file_name = ?",
+                    (u_id, f.name)
+                )
+                existing = cursor.fetchone()
+                if not existing:
+                    cursor.execute("""
+                        INSERT INTO employee_files (
+                            user_id, doc_type, title, file_name, file_path, file_size
+                        ) VALUES (?, ?, ?, ?, ?, ?)
+                    """, (u_id, doc_type, title, f.name, str(f), f.stat().st_size))
+                else:
+                    ex_id = (dict(existing) if hasattr(existing, "keys") else {"id": existing[0]})["id"]
+                    cursor.execute(
+                        "UPDATE employee_files SET file_path = ?, file_size = ? WHERE id = ?",
+                        (str(f), f.stat().st_size, ex_id)
+                    )
+    except Exception as e:
+        print("Seed employee files warning:", e)

@@ -17,7 +17,8 @@ ENV/
 *.db-journal
 *.db-wal
 *.db-shm
-data_storage/
+data_storage/*
+!data_storage/HO_SO_NHAN_SU/
 
 # Vercel & Render
 .vercel/
