@@ -1335,9 +1335,9 @@ def _seed_employee_files_from_disk(cursor):
                 if "mo_ta_cong_viec" in fname_low:
                     doc_type, title = "mo_ta_cv", f"Bản mô tả công việc ({f.name})"
                 elif "ly_lich_ca_nhan" in fname_low:
-                    doc_type, title = "so_yeu_ly_lich", f"Lý lịch cá nhân ({f.name})"
+                    doc_type, title = "syll", f"Lý lịch cá nhân ({f.name})"
                 elif "ho_so_ly_lich" in fname_low:
-                    doc_type, title = "so_yeu_ly_lich", f"Hồ sơ lý lịch gốc ({f.name})"
+                    doc_type, title = "syll", f"Hồ sơ lý lịch gốc ({f.name})"
                 else:
                     doc_type, title = "khac", f"Hồ sơ đính kèm ({f.name})"
 
