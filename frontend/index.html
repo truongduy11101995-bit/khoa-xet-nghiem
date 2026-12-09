@@ -184,6 +184,54 @@
         <!-- Injected by module1_schedule.js -->
       </div>
 
+      <!-- Bảng Chấm Công Ký Hiệu (X1 / X2 / T24 / RT / B / KL) 12/12 - 20/12/2026 -->
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-800 to-teal-800 text-white px-4 py-3 flex items-center justify-between cursor-pointer" onclick="document.getElementById('attendance-codes-body').classList.toggle('hidden')">
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase">📊 Bảng Chấm Công Ký Hiệu (X1 / X2 / T24 / RT / B / KL) — 12/12 đến 20/12/2026</h3>
+            <p class="text-[11px] text-emerald-100">X1: Hành chính (7h–16h) • X2: Ca đi sớm 6h00 • T24: Trực 24h • RT: Ra trực • B: Nghỉ bù • KL: Không lương</p>
+          </div>
+          <span class="px-2.5 py-1 bg-white/15 rounded-lg text-[11px] font-bold">Ẩn / Hiện</span>
+        </div>
+        <div id="attendance-codes-body" class="p-4 overflow-x-auto text-xs">
+          <table class="w-full border-collapse text-center border border-slate-200">
+            <thead>
+              <tr class="bg-slate-800 text-white text-[11px]">
+                <th class="p-2 border border-slate-700 w-9">STT</th>
+                <th class="p-2 border border-slate-700 text-left min-w-[165px]">Họ và tên</th>
+                <th class="p-1.5 border border-slate-700">T7<br>12/12</th>
+                <th class="p-1.5 border border-slate-700">CN<br>13/12</th>
+                <th class="p-1.5 border border-slate-700">T2<br>14/12</th>
+                <th class="p-1.5 border border-slate-700">T3<br>15/12</th>
+                <th class="p-1.5 border border-slate-700">T4<br>16/12</th>
+                <th class="p-1.5 border border-slate-700">T5<br>17/12</th>
+                <th class="p-1.5 border border-slate-700">T6<br>18/12</th>
+                <th class="p-1.5 border border-slate-700">T7<br>19/12</th>
+                <th class="p-1.5 border border-slate-700">CN<br>20/12</th>
+                <th class="p-1.5 border border-slate-700 bg-sky-900">X1</th>
+                <th class="p-1.5 border border-slate-700 bg-teal-900">X2</th>
+                <th class="p-1.5 border border-slate-700 bg-purple-900">T24</th>
+                <th class="p-1.5 border border-slate-700 bg-indigo-900">RT</th>
+                <th class="p-1.5 border border-slate-700 bg-amber-900">B</th>
+                <th class="p-1.5 border border-slate-700 bg-rose-900">KL</th>
+                <th class="p-1.5 border border-slate-700 bg-emerald-900">Ngày làm</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 font-semibold">
+              <tr><td class="p-2 border">1</td><td class="p-2 border text-left font-bold">CN. Lê Đình Tú</td><td class="p-1.5 border bg-purple-50 text-purple-800">T24</td><td class="p-1.5 border bg-indigo-50 text-indigo-700">RT</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-amber-50 text-amber-800">B</td><td class="p-1.5 border bg-purple-50 text-purple-800">T24</td><td class="p-1.5 border bg-indigo-50 text-indigo-700">RT</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-slate-50">4</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-slate-50">2</td><td class="p-1.5 border bg-slate-50">2</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-emerald-50 font-extrabold text-emerald-800">6</td></tr>
+              <tr><td class="p-2 border">2</td><td class="p-2 border text-left font-bold">CN. Nguyễn Trường Duy</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-purple-50 text-purple-800">T24</td><td class="p-1.5 border bg-indigo-50 text-indigo-700">RT</td><td class="p-1.5 border bg-purple-50 text-purple-800">T24</td><td class="p-1.5 border bg-indigo-50 text-indigo-700">RT</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-amber-50 text-amber-800">B</td><td class="p-1.5 border bg-purple-50 text-purple-800">T24</td><td class="p-1.5 border bg-slate-50">3</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-slate-50">3</td><td class="p-1.5 border bg-slate-50">2</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-emerald-50 font-extrabold text-emerald-800">6</td></tr>
+              <tr><td class="p-2 border">3</td><td class="p-2 border text-left font-bold">CN. Lê Phát Đại</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-teal-50 text-teal-800">X2</td><td class="p-1.5 border bg-amber-50 text-amber-800">B</td><td class="p-1.5 border bg-rose-50 text-rose-800">KL</td><td class="p-1.5 border bg-teal-50 text-teal-800">X2</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-slate-50">5</td><td class="p-1.5 border bg-slate-50">2</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-emerald-50 font-extrabold text-emerald-800">7</td></tr>
+              <tr><td class="p-2 border">4</td><td class="p-2 border text-left font-bold">CN. Tống Mọng Tiền</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-amber-50 text-amber-800">B</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-purple-50 text-purple-800">T24</td><td class="p-1.5 border bg-indigo-50 text-indigo-700">RT</td><td class="p-1.5 border bg-teal-50 text-teal-800">X2</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-teal-50 text-teal-800">X2</td><td class="p-1.5 border bg-slate-50">4</td><td class="p-1.5 border bg-slate-50">2</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-emerald-50 font-extrabold text-emerald-800">7</td></tr>
+              <tr><td class="p-2 border">5</td><td class="p-2 border text-left font-bold">Trương Huỳnh Anh Thư</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-teal-50 text-teal-800">X2</td><td class="p-1.5 border bg-teal-50 text-teal-800">X2</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-amber-50 text-amber-800">B</td><td class="p-1.5 border bg-teal-50 text-teal-800">X2</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-slate-50">5</td><td class="p-1.5 border bg-slate-50">3</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-emerald-50 font-extrabold text-emerald-800">8</td></tr>
+              <tr><td class="p-2 border">6</td><td class="p-2 border text-left font-bold">Phan Ngọc Như</td><td class="p-1.5 border bg-teal-50 text-teal-800">X2</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-purple-50 text-purple-800">T24</td><td class="p-1.5 border bg-indigo-50 text-indigo-700">RT</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-purple-50 text-purple-800">T24</td><td class="p-1.5 border bg-indigo-50 text-indigo-700">RT</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-amber-50 text-amber-800">B</td><td class="p-1.5 border bg-slate-50">3</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">2</td><td class="p-1.5 border bg-slate-50">2</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-emerald-50 font-extrabold text-emerald-800">6</td></tr>
+              <tr><td class="p-2 border">7</td><td class="p-2 border text-left font-bold">Lý Thị Mỹ Loan</td><td class="p-1.5 border bg-teal-50 text-teal-800">X2</td><td class="p-1.5 border bg-teal-50 text-teal-800">X2</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-amber-50 text-amber-800">B</td><td class="p-1.5 border">X1</td><td class="p-1.5 border">X1</td><td class="p-1.5 border bg-purple-50 text-purple-800">T24</td><td class="p-1.5 border bg-indigo-50 text-indigo-700">RT</td><td class="p-1.5 border bg-slate-50">4</td><td class="p-1.5 border bg-slate-50">2</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">1</td><td class="p-1.5 border bg-slate-50">0</td><td class="p-1.5 border bg-emerald-50 font-extrabold text-emerald-800">7</td></tr>
+              <tr class="bg-slate-100 font-extrabold"><td colspan="2" class="p-2 border text-left">QUÂN SỐ ĐI LÀM / TỔNG CỘNG</td><td class="p-1.5 border">7</td><td class="p-1.5 border">6</td><td class="p-1.5 border">5</td><td class="p-1.5 border">5</td><td class="p-1.5 border">4</td><td class="p-1.5 border">5</td><td class="p-1.5 border">5</td><td class="p-1.5 border">5</td><td class="p-1.5 border">5</td><td class="p-1.5 border">28</td><td class="p-1.5 border">10</td><td class="p-1.5 border">9</td><td class="p-1.5 border">8</td><td class="p-1.5 border">7</td><td class="p-1.5 border">1</td><td class="p-1.5 border text-emerald-800">47</td></tr>
+            </tbody>
+          </table>
+          <p class="text-[11px] text-slate-500 mt-2 italic">Quy ước: <b>X1</b> = Ca hành chính (7h00–16h00) | <b>X2</b> = Ca đi sớm 6h00 (LM2 / mở máy 12/12; ngày 17/12 Đại làm LM2 sáng + Kho chiều, có thể đổi sang X1 nếu tính đủ công hành chính) | <b>T24</b> = Thường trực 24h | <b>RT</b> = Ra trực 24h | <b>B</b> = Nghỉ bù | <b>KL</b> = Nghỉ không lương.</p>
+        </div>
+      </div>
+
       <!-- Fixed & Rotating Duty Rules (Hình 1 & Hình 2) -->
       <div class="bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
         <div class="bg-gradient-to-r from-sky-800 to-blue-900 text-white px-4 py-3 flex items-center justify-between cursor-pointer" onclick="document.getElementById('duty-rules-body').classList.toggle('hidden')">

@@ -216,6 +216,7 @@ def _init_postgres_db():
     _sync_schedule_20261207_3weeks(cursor)
     _sync_schedule_20261208_v2(cursor)
     _sync_schedule_20261209_v3(cursor)
+    _sync_schedule_20261209_v4(cursor)
     _seed_employee_files_from_disk(cursor)
     _sync_schedule_template_20261203(cursor)
 
@@ -401,6 +402,7 @@ def _init_sqlite_db():
     _sync_schedule_20261207_3weeks(cursor)
     _sync_schedule_20261208_v2(cursor)
     _sync_schedule_20261209_v3(cursor)
+    _sync_schedule_20261209_v4(cursor)
     _seed_employee_files_from_disk(cursor)
     _sync_schedule_template_20261203(cursor)
     _sync_schedule_template_20261127(cursor)
@@ -1334,6 +1336,48 @@ def _sync_schedule_20261209_v3(cursor):
         """)
     except Exception as e:
         print("Sync schedule 20261209 v3 warning:", e)
+
+def _sync_schedule_20261209_v4(cursor):
+    """Apply final Dec 16, 18, 20 swaps matching the X1/X2/T24/RT/B/KL attendance sheet."""
+    try:
+        cursor.execute("SELECT version FROM qaqc_store WHERE store_key = 'schedule_sync_20261209_v4'")
+        row = cursor.fetchone()
+        if row and (dict(row).get("version") if hasattr(row, "keys") else row[0]) == "20261209_v4":
+            return
+
+        cursor.execute("SELECT id, code FROM positions")
+        pos_map = { (dict(r) if hasattr(r, "keys") else {"code": r[1]})["code"]: (dict(r) if hasattr(r, "keys") else {"id": r[0]})["id"] for r in cursor.fetchall() }
+        cursor.execute("SELECT id, username FROM users")
+        user_map = { (dict(r) if hasattr(r, "keys") else {"username": r[1]})["username"]: (dict(r) if hasattr(r, "keys") else {"id": r[0]})["id"] for r in cursor.fetchall() }
+
+        tu, duy, dai, thu, loan = "le_dinh_tu", "nguyen_truong_duy", "le_phat_dai", "truong_huynh_anh_thu", "ly_thi_my_loan"
+
+        updates = [
+            ("2026-12-16", "sang", "LM2", thu, "Sáng 6h00 - Chiều về sớm"),
+            ("2026-12-18", "sang", "LM1", loan, ""),
+            ("2026-12-18", "sang", "PM1", duy, ""),
+            ("2026-12-18", "sang", "PM2", dai, ""),
+            ("2026-12-20", "sang", "PM1", tu, ""),
+            ("2026-12-20", "sang", "PM2", thu, ""),
+        ]
+        for d_str, sh, pcode, uname, note_txt in updates:
+            if pcode not in pos_map:
+                continue
+            pid = pos_map[pcode]
+            uid = user_map.get(uname)
+            cursor.execute("DELETE FROM schedules WHERE work_date = ? AND shift = ? AND position_id = ?", (d_str, sh, pid))
+            cursor.execute("""
+                INSERT INTO schedules (work_date, shift, position_id, user_id, note)
+                VALUES (?, ?, ?, ?, ?)
+            """, (d_str, sh, pid, uid, note_txt))
+
+        cursor.execute("""
+            INSERT INTO qaqc_store (store_key, data_json, version, updated_by)
+            VALUES ('schedule_sync_20261209_v4', '{"swaps": 6}', '20261209_v4', 'system')
+            ON CONFLICT(store_key) DO UPDATE SET version = excluded.version, updated_at = CURRENT_TIMESTAMP
+        """)
+    except Exception as e:
+        print("Sync schedule 20261209 v4 warning:", e)
 
 def _seed_users(cursor):
     """Seed the 4 personnel of the department."""
