@@ -217,6 +217,7 @@ def _init_postgres_db():
     _sync_schedule_20261208_v2(cursor)
     _sync_schedule_20261209_v3(cursor)
     _sync_schedule_20261209_v4(cursor)
+    _sync_schedule_20261210_w2(cursor)
     _seed_employee_files_from_disk(cursor)
     _sync_schedule_template_20261203(cursor)
 
@@ -403,6 +404,7 @@ def _init_sqlite_db():
     _sync_schedule_20261208_v2(cursor)
     _sync_schedule_20261209_v3(cursor)
     _sync_schedule_20261209_v4(cursor)
+    _sync_schedule_20261210_w2(cursor)
     _seed_employee_files_from_disk(cursor)
     _sync_schedule_template_20261203(cursor)
     _sync_schedule_template_20261127(cursor)
@@ -1378,6 +1380,81 @@ def _sync_schedule_20261209_v4(cursor):
         """)
     except Exception as e:
         print("Sync schedule 20261209 v4 warning:", e)
+
+def _sync_schedule_20261210_w2(cursor):
+    """Sync updated Week 2 (Dec 21-27 2026): CN. Tu off 24h duty, Loan B on 25/12."""
+    try:
+        cursor.execute("SELECT version FROM qaqc_store WHERE store_key = 'schedule_sync_20261210_w2'")
+        row = cursor.fetchone()
+        if row and (dict(row).get("version") if hasattr(row, "keys") else row[0]) == "20261210_w2_v1":
+            return
+
+        cursor.execute("DELETE FROM schedules WHERE work_date >= '2026-12-21' AND work_date <= '2026-12-27'")
+
+        cursor.execute("SELECT id, code FROM positions")
+        pos_map = { (dict(r) if hasattr(r, "keys") else {"code": r[1]})["code"]: (dict(r) if hasattr(r, "keys") else {"id": r[0]})["id"] for r in cursor.fetchall() }
+        cursor.execute("SELECT id, username FROM users")
+        user_map = { (dict(r) if hasattr(r, "keys") else {"username": r[1]})["username"]: (dict(r) if hasattr(r, "keys") else {"id": r[0]})["id"] for r in cursor.fetchall() }
+
+        tu, duy, dai, tien, nhu, thu, loan = "le_dinh_tu", "nguyen_truong_duy", "le_phat_dai", "tong_mong_tien", "phan_ngoc_nhu", "truong_huynh_anh_thu", "ly_thi_my_loan"
+
+        entries = [
+            # LM1 (7h-16h)
+            ("2026-12-21", "sang", "LM1", nhu, ""), ("2026-12-22", "sang", "LM1", dai, ""), ("2026-12-23", "sang", "LM1", loan, ""),
+            ("2026-12-24", "sang", "LM1", loan, ""), ("2026-12-25", "sang", "LM1", tien, ""), ("2026-12-26", "sang", "LM1", tien, ""), ("2026-12-27", "sang", "LM1", tien, ""),
+            # LM2 (6h-12h)
+            ("2026-12-21", "sang", "LM2", loan, "Sáng 6h00 - Chiều về sớm"), ("2026-12-22", "sang", "LM2", nhu, "Sáng 6h00 - Chiều về sớm"),
+            ("2026-12-23", "sang", "LM2", dai, "Sáng 6h00 - Chiều về sớm"), ("2026-12-24", "sang", "LM2", dai, "Sáng LM2, chiều kiểm kê Kho"),
+            ("2026-12-25", "sang", "LM2", thu, "Sáng 6h00 - Chiều về sớm"), ("2026-12-26", "sang", "LM2", loan, "Sáng 6h00 - Chiều về sớm"), ("2026-12-27", "sang", "LM2", dai, "Sáng 6h00 - Chiều về sớm"),
+            # PM1
+            ("2026-12-21", "sang", "PM1", tu, ""), ("2026-12-22", "sang", "PM1", loan, ""), ("2026-12-23", "sang", "PM1", tu, ""),
+            ("2026-12-24", "sang", "PM1", tu, ""), ("2026-12-25", "sang", "PM1", duy, ""), ("2026-12-26", "sang", "PM1", duy, ""), ("2026-12-27", "sang", "PM1", nhu, ""),
+            # PM2
+            ("2026-12-21", "sang", "PM2", thu, ""), ("2026-12-22", "sang", "PM2", tien, ""), ("2026-12-23", "sang", "PM2", nhu, ""),
+            ("2026-12-24", "sang", "PM2", thu, ""), ("2026-12-25", "sang", "PM2", dai, ""), ("2026-12-26", "sang", "PM2", thu, ""), ("2026-12-27", "sang", "PM2", loan, ""),
+            # SIGN (Ký tên)
+            ("2026-12-21", "sang", "SIGN", tien, ""), ("2026-12-22", "sang", "SIGN", tu, ""), ("2026-12-23", "sang", "SIGN", duy, ""),
+            ("2026-12-24", "sang", "SIGN", nhu, ""), ("2026-12-25", "sang", "SIGN", tu, ""), ("2026-12-26", "sang", "SIGN", tu, ""), ("2026-12-27", "sang", "SIGN", duy, ""),
+            # WAREHOUSE
+            ("2026-12-24", "sang", "WAREHOUSE", dai, "Sáng LM2, chiều kiểm kê Kho"),
+            # QUALITY_2429
+            ("2026-12-21", "sang", "QUALITY_2429", None, "(Ra trực đêm CN 20/12)"),
+            ("2026-12-22", "sang", "QUALITY_2429", None, "(Nghỉ bù B)"),
+            ("2026-12-23", "sang", "QUALITY_2429", duy, "Phụ trách hồ sơ QLCL 2429 buổi chiều"),
+            ("2026-12-24", "sang", "QUALITY_2429", None, "(Ra trực đêm T4 23/12)"),
+            ("2026-12-25", "sang", "QUALITY_2429", duy, "Phụ trách hồ sơ QLCL 2429 buổi chiều"),
+            ("2026-12-26", "sang", "QUALITY_2429", duy, "Phụ trách hồ sơ QLCL 2429 buổi chiều"),
+            ("2026-12-27", "sang", "QUALITY_2429", duy, "Phụ trách hồ sơ QLCL 2429 buổi chiều"),
+            # ON_DUTY (T24 — Bỏ CN. Tú không trực)
+            ("2026-12-21", "truc", "ON_DUTY", thu, ""), ("2026-12-22", "truc", "ON_DUTY", tien, ""), ("2026-12-23", "truc", "ON_DUTY", duy, ""),
+            ("2026-12-24", "truc", "ON_DUTY", nhu, ""), ("2026-12-25", "truc", "ON_DUTY", dai, ""), ("2026-12-26", "truc", "ON_DUTY", thu, ""), ("2026-12-27", "truc", "ON_DUTY", duy, ""),
+            # OFF_24H (RT)
+            ("2026-12-21", "truc", "OFF_24H", duy, ""), ("2026-12-22", "truc", "OFF_24H", thu, ""), ("2026-12-23", "truc", "OFF_24H", tien, ""),
+            ("2026-12-24", "truc", "OFF_24H", duy, ""), ("2026-12-25", "truc", "OFF_24H", nhu, ""), ("2026-12-26", "truc", "OFF_24H", dai, ""), ("2026-12-27", "truc", "OFF_24H", thu, ""),
+            # WEEKLY_COMP (B)
+            ("2026-12-21", "truc", "WEEKLY_COMP", dai, "Chấm B"), ("2026-12-22", "truc", "WEEKLY_COMP", duy, "Chấm B"), ("2026-12-23", "truc", "WEEKLY_COMP", thu, "Chấm B"),
+            ("2026-12-24", "truc", "WEEKLY_COMP", tien, "Chấm B"), ("2026-12-25", "truc", "WEEKLY_COMP", loan, "Chấm B"), ("2026-12-26", "truc", "WEEKLY_COMP", nhu, "Chấm B"), ("2026-12-27", "truc", "WEEKLY_COMP", tu, "Chấm B"),
+        ]
+
+        rows_to_insert = []
+        for d_str, sh, pcode, uname, note_txt in entries:
+            if pcode not in pos_map:
+                continue
+            uid = user_map.get(uname) if uname else None
+            rows_to_insert.append((d_str, sh, pos_map[pcode], uid, note_txt))
+
+        cursor.executemany("""
+            INSERT INTO schedules (work_date, shift, position_id, user_id, note)
+            VALUES (?, ?, ?, ?, ?)
+        """, rows_to_insert)
+
+        cursor.execute("""
+            INSERT INTO qaqc_store (store_key, data_json, version, updated_by)
+            VALUES ('schedule_sync_20261210_w2', '{"week": "2026-12-21"}', '20261210_w2_v1', 'system')
+            ON CONFLICT(store_key) DO UPDATE SET version = excluded.version, updated_at = CURRENT_TIMESTAMP
+        """)
+    except Exception as e:
+        print("Sync schedule 20261210 w2 warning:", e)
 
 def _seed_users(cursor):
     """Seed the 4 personnel of the department."""
